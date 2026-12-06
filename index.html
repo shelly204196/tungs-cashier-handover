@@ -5163,12 +5163,33 @@
       return str;
     }
 
+    function parseVisitLabelSortKey(visitLabel) {
+      const str = String(visitLabel || '').trim();
+      const m = str.match(/^(\d{1,2})[\/\-]?(\d{1,2})/);
+      if (m) {
+        return Number(m[1]) * 100 + Number(m[2]);
+      }
+      return 9999;
+    }
+
+    function sortShippingRecordsAsc(records) {
+      return [...records].sort((a, b) => {
+        const bmA = normalizeBillingMonthStr(a.billingMonth);
+        const bmB = normalizeBillingMonthStr(b.billingMonth);
+        if (bmA !== bmB) return bmA.localeCompare(bmB);
+        const dayA = parseVisitLabelSortKey(a.visitLabel);
+        const dayB = parseVisitLabelSortKey(b.visitLabel);
+        if (dayA !== dayB) return dayA - dayB;
+        return (Number(a.rowIndex) || 0) - (Number(b.rowIndex) || 0);
+      });
+    }
+
     function renderShippingArView() {
       const monthFilter = document.getElementById('shipMonthFilter')?.value || '';
       const compFilter = document.getElementById('shipCompanyFilter')?.value || 'ALL';
       const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
-      const filtered = shippingArRecords.filter(r => {
+      const filtered = sortShippingRecordsAsc(shippingArRecords.filter(r => {
         const recMonth = normalizeBillingMonthStr(r.billingMonth);
         if (monthFilter && recMonth !== monthFilter) return false;
         if (compFilter !== 'ALL' && r.companyName !== compFilter) return false;
@@ -5177,7 +5198,7 @@
           if (!txt.includes(kw)) return false;
         }
         return true;
-      });
+      }));
 
       let totalReceipt = 0;
       let totalReceivable = 0;
@@ -5398,13 +5419,22 @@
         return;
       }
       const monthFilter = document.getElementById('shipMonthFilter')?.value || getTodayISO().slice(0, 7);
-      const list = shippingArRecords.filter(r => !monthFilter || normalizeBillingMonthStr(r.billingMonth) === monthFilter);
+      const list = sortShippingRecordsAsc(shippingArRecords.filter(r => !monthFilter || normalizeBillingMonthStr(r.billingMonth) === monthFilter));
       if (list.length === 0) {
         showToast('目前選擇的月份尚無船務應收資料可匯出', 'error');
         return;
       }
 
       const wb = XLSX.utils.book_new();
+      const ymParts = monthFilter.split('-');
+      const rocYear = ymParts.length === 2 ? (Number(ymParts[0]) - 1911) : '';
+      const rocMonthTitle = rocYear ? `${rocYear}.${ymParts[1]}.應收船務` : `${monthFilter} 應收船務`;
+
+      const masterRows = [
+        [rocMonthTitle, '', '', '無調整項目為病房費、伙食費、證明書費、病歷複製費、諮詢費、暫繳款、行政管理費、健康管理費、報告翻譯費、口譯費'],
+        ['', '', '', '', '', '手工入帳純自費項目']
+      ];
+
       const summaryRows = [
         [`${monthFilter} 船務公司每月應收帳務請款總表`],
         ['無調整項目為病房費、伙食費、證明書費、病歷複製費、諮詢費、暫繳款、行政管理費、健康管理費、報告翻譯費、口譯費'],
@@ -5428,11 +5458,16 @@
         const rate = meta ? meta.discountRate : items[0].discountRate;
 
         let sumD = 0, sumA = 0, sumB = 0, sumC = 0;
+        const rateFormulaText = rate < 1 ? `應收金額 (C)=(A)*${rate}+(B)` : '應收金額 (C)（原金額）';
+
+        masterRows.push([`${compName}（${payType}）`, agencyCode ? `機關代碼：${agencyCode}` : '']);
+        masterRows.push(['病歷號', '姓名', '門/急/住', '收據金額 (D)=(A)+(B)', '應調整金額 (A)', '無調整金額 (B)', rateFormulaText, '備註']);
+
         const sheetRows = [
           [`${monthFilter} 應收船務 — ${compName} (${payType})`, agencyCode ? `機關代碼：${agencyCode}` : ''],
           ['無調整項目為病房費、伙食費、證明書費、病歷複製費、諮詢費、暫繳款、行政管理費、健康管理費、報告翻譯費、口譯費'],
           [],
-          ['病歷號', '姓名', '門/急/住', '收據金額 (D)=(A)+(B)', '應調整金額 (A)', '無調整金額 (B)', `應收金額 (C)=(A)*${rate}+(B)`, '備註']
+          ['病歷號', '姓名', '門/急/住', '收據金額 (D)=(A)+(B)', '應調整金額 (A)', '無調整金額 (B)', rateFormulaText, '備註']
         ];
 
         items.forEach(it => {
@@ -5440,7 +5475,7 @@
           sumA += it.adjustableAmount;
           sumB += it.nonAdjustableAmount;
           sumC += it.receivableAmount;
-          sheetRows.push([
+          const detailRow = [
             it.patientId,
             it.patientName,
             it.visitLabel,
@@ -5449,14 +5484,22 @@
             it.nonAdjustableAmount,
             it.receivableAmount,
             it.note || ''
-          ]);
+          ];
+          masterRows.push(detailRow);
+          sheetRows.push(detailRow);
         });
 
+        masterRows.push([]);
+        masterRows.push(['', '', '原金額', sumD, '', '調整後', sumC, '']);
+        masterRows.push([]);
+        masterRows.push([]);
+
         sheetRows.push([]);
-        sheetRows.push(['', '', '原金額合計', sumD, '', '調整後應收合計', sumC, '']);
+        sheetRows.push(['', '', '原金額', sumD, '', '調整後', sumC, '']);
 
         const safeSheetName = `${compName}(${payType})`.replace(/[\\\/\?\*\[\]:]/g, '_').slice(0, 31);
         const wsComp = XLSX.utils.aoa_to_sheet(sheetRows);
+        wsComp['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 24 }, { wch: 20 }];
         XLSX.utils.book_append_sheet(wb, wsComp, safeSheetName);
 
         summaryRows.push([compName, payType, agencyCode, items.length, sumD, sumA, sumB, rate, sumC]);
@@ -5469,12 +5512,18 @@
       summaryRows.push([]);
       summaryRows.push(['全體船務總計', '', '', list.length, grandD, grandA, grandB, '', grandC]);
 
+      const wsMaster = XLSX.utils.aoa_to_sheet(masterRows);
+      wsMaster['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 24 }, { wch: 20 }];
+
       const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-      XLSX.utils.book_append_sheet(wb, wsSummary, '總彙整表');
+      wsSummary['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 18 }, { wch: 8 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 8 }, { wch: 16 }];
+
+      XLSX.utils.book_append_sheet(wb, wsSummary, '各公司加總表');
+      XLSX.utils.book_append_sheet(wb, wsMaster, '應收船務明細總表');
       wb.SheetNames.unshift(wb.SheetNames.pop());
 
       XLSX.writeFile(wb, `童綜合批價課_${monthFilter}_每月應收船務請款總表.xlsx`);
-      showToast(`已成功匯出「${monthFilter}_每月應收船務請款總表.xlsx」（共 ${Object.keys(groups).length} 家分公司分頁）`, 'success');
+      showToast(`已成功匯出「${monthFilter}_每月應收船務請款總表.xlsx」（含完整明細總表與各分公司分頁）`, 'success');
     }
   </script>
 </body>
