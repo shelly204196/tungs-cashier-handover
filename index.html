@@ -30,7 +30,6 @@
       padding: 0;
     }
 
-    /* 確保所有 SVG 與院徽圖示不會在任何情況下異常放大 */
     .hospital-logo-box {
       width: 40px;
       height: 40px;
@@ -40,7 +39,6 @@
       max-height: 40px;
     }
 
-    /* 自訂捲軸 */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -123,7 +121,7 @@
 
   <!-- ==================== 2. 主系統畫面 ==================== -->
   <div id="mainView" class="hidden flex-1 flex flex-col">
-    <!-- 頂端固定導覽列 (Sticky Header：包含主標題列 + 雙分頁與常駐全庫搜尋列) -->
+    <!-- 頂端固定導覽列 -->
     <header class="sticky top-0 z-40 shadow-md">
       <!-- 第一層：深綠醫院識別列 -->
       <div class="bg-gradient-to-r from-[#0f5c52] to-[#147467] text-white">
@@ -198,10 +196,10 @@
         </div>
       </div>
 
-      <!-- 第二層：雙分頁頁籤列 + 常駐頂端全域快捷搜尋列 -->
+      <!-- 第二層：分頁頁籤列 + 常駐頂端全域快捷搜尋列 -->
       <div class="bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-700">
         <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
-          <!-- 左側：雙分頁切換 -->
+          <!-- 左側：分頁切換 -->
           <div class="flex items-center gap-4 sm:gap-6 shrink-0 border-b md:border-b-0 border-slate-100 pb-1.5 md:pb-0">
             <button onclick="switchTab('general')" id="tabGeneral"
               class="py-1.5 px-1 text-sm font-bold border-b-2 border-teal-700 text-teal-800 flex items-center gap-2 transition cursor-pointer">
@@ -216,30 +214,34 @@
               <span>病人費用與行政交班</span>
               <span id="countArrearsBadge" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
             </button>
+
+            <button onclick="switchTab('supervisor')" id="tabSupervisor"
+              class="hidden py-1.5 px-1 text-sm font-bold border-b-2 border-transparent text-amber-800 hover:text-amber-950 flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
+              <span>主管業務專區</span>
+              <span id="countLowStockBadge" class="hidden px-2 py-0.5 text-[11px] rounded-full bg-rose-600 text-white font-extrabold">0 缺貨</span>
+            </button>
           </div>
 
-          <!-- 右側：常駐頂端全域快捷搜尋框 + 回到頂端按鈕 -->
-          <div class="flex items-center gap-2 flex-1 md:max-w-md lg:max-w-lg">
+          <!-- 右側：常駐全庫快捷搜尋框 -->
+          <div class="relative flex-1 md:max-w-md flex items-center gap-1.5">
             <div class="relative flex-1">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-teal-700 pointer-events-none">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
               </span>
               <input type="text" id="searchInput" oninput="handleStickySearchInput()"
-                placeholder="常駐全庫搜尋：病歷號、姓名、日期或內容..."
-                class="w-full pl-8 pr-16 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 focus:bg-white transition">
+                placeholder="全庫即時搜尋病歷號、姓名、品項或關鍵字..."
+                class="w-full pl-9 pr-8 py-1.5 bg-slate-100/80 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
               <button type="button" id="clearSearchBtn" onclick="clearSearch()"
-                class="hidden absolute inset-y-0 right-1.5 my-auto h-6 px-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
-                title="清除搜尋關鍵字">
-                <i class="fa-solid fa-xmark"></i>
-                <span>清除</span>
+                class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-rose-600 cursor-pointer"
+                title="清除搜尋文字">
+                <i class="fa-solid fa-circle-xmark text-sm"></i>
               </button>
             </div>
-
             <button type="button" onclick="scrollToPageTop()"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-800 border border-slate-200 text-xs font-bold flex items-center gap-1 shrink-0 transition cursor-pointer"
-              title="快速回到頁面最頂端">
-              <i class="fa-solid fa-arrow-up"></i>
-              <span class="hidden sm:inline">頂端</span>
+              class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-500 hover:text-teal-700 border border-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer"
+              title="回到頁面最頂端">
+              <i class="fa-solid fa-arrow-up text-xs"></i>
             </button>
           </div>
         </div>
@@ -248,7 +250,7 @@
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-3.5">
       <!-- 頂部工具列：單一橫列整合狀態切換 / 排序 / 新增與匯入匯出 -->
-      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
+      <div id="topToolBar" class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
           <div id="statusFilterWrapper" class="hidden flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
             <button onclick="setArrearsFilter('未結案')" id="filterUnresolved"
@@ -274,7 +276,6 @@
             </select>
           </div>
 
-          <!-- 搜尋進行中提示徽章 -->
           <div id="activeSearchBanner" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span id="activeSearchBannerText">全庫搜尋中</span>
@@ -288,14 +289,12 @@
             <span id="addBtnText">新增一般交班</span>
           </button>
 
-          <!-- 匯入看診未批報表 ICON 按鈕（僅費用/追蹤分頁顯示） -->
           <button id="importUnbilledBtn" onclick="openUnbilledImportModal()"
             class="hidden w-10 h-10 bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white rounded-xl text-base font-bold shadow-sm inline-flex items-center justify-center shrink-0 transition cursor-pointer"
             title="匯入看診未批報表（Excel / rgnotoc）" aria-label="匯入看診未批報表">
             <i class="fa-solid fa-file-arrow-up"></i>
           </button>
 
-          <!-- 匯出 Excel CSV 報表 ICON 按鈕 -->
           <button onclick="exportCurrentTabCSV()"
             class="w-10 h-10 bg-slate-100 hover:bg-emerald-50 active:bg-emerald-100 text-emerald-700 border border-slate-200 hover:border-emerald-300 rounded-xl text-base font-bold inline-flex items-center justify-center shrink-0 transition cursor-pointer"
             title="匯出目前列表為 Excel CSV 報表" aria-label="匯出報表">
@@ -304,179 +303,281 @@
         </div>
       </div>
 
-      <!-- 智慧顯示天數與交班日期區間篩選列 -->
-      <div class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5 mr-1">
-              <i class="fa-solid fa-clock text-teal-700"></i>
-              <span>顯示範圍：</span>
-            </span>
-            <button type="button" onclick="setQuickDaysRange(7)" id="daysBtn7"
-              class="px-3 py-1 rounded-full text-xs font-bold bg-teal-700 text-white shadow-2xs transition cursor-pointer">近 7 天</button>
-            <button type="button" onclick="setQuickDaysRange(30)" id="daysBtn30"
-              class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">近 30 天</button>
-            <button type="button" onclick="setQuickDaysRange(90)" id="daysBtn90"
-              class="hidden px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">近 90 天</button>
-            <button type="button" onclick="setQuickDaysRange('ALL')" id="daysBtnAll"
-              class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">全部歷史</button>
-          </div>
-
-          <span id="rangeStatusHint" class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-            預設顯示近 7 天紀錄（輸入關鍵字會自動搜尋全庫）
+      <!-- 智慧顯示範圍與日期篩選列 -->
+      <div id="dateRangeBar" class="bg-white px-3.5 py-2.5 rounded-2xl shadow-2xs border border-slate-200/90 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-600 mr-1">
+            <i class="fa-regular fa-clock text-teal-700 mr-1"></i>顯示範圍：
           </span>
-        </div>
+          <button type="button" onclick="setQuickDaysRange(7)" id="daysBtn7"
+            class="px-3 py-1 rounded-full text-xs font-bold bg-teal-700 text-white shadow-2xs transition cursor-pointer">近 7 天</button>
+          <button type="button" onclick="setQuickDaysRange(30)" id="daysBtn30"
+            class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">近 30 天</button>
+          <button type="button" onclick="setQuickDaysRange(90)" id="daysBtn90"
+            class="hidden px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">近 90 天</button>
+          <button type="button" onclick="setQuickDaysRange('ALL')" id="daysBtnAll"
+            class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">全部歷史</button>
 
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-          <span class="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-            <i class="fa-regular fa-calendar-days text-teal-700"></i>
-            <span>交班日期區間：</span>
-          </span>
+          <span class="text-slate-300 mx-1 hidden sm:inline">|</span>
+
           <div class="flex items-center gap-1.5">
             <input type="date" id="filterStartDate" onchange="renderCurrentTab()"
-              class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
-            <span class="text-xs text-slate-400 font-bold">至</span>
+              class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <span class="text-slate-400 text-xs font-bold">～</span>
             <input type="date" id="filterEndDate" onchange="renderCurrentTab()"
-              class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition">
+              class="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <button type="button" id="clearDateRangeBtn" onclick="clearDateRange()"
+              class="hidden px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+              清除日期
+            </button>
           </div>
-          <button id="clearDateRangeBtn" onclick="clearDateRange()"
-            class="hidden px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-            <span>清除區間</span>
-          </button>
+        </div>
+
+        <div id="rangeStatusHint" class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+          目前顯示近 7 天紀錄
         </div>
       </div>
 
-      <!-- 大類別快速篩選標籤列（僅費用/追蹤分頁顯示） -->
-      <div id="mainCatFilterBar" class="hidden flex flex-wrap items-center gap-2 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
-        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-layer-group text-teal-700 mr-1"></i>類別篩選：</span>
-        <button type="button" onclick="setMainCatFilter('ALL')" id="filterMainAll"
+      <!-- 大類別快速篩選標籤列（僅病人費用與行政交班分頁顯示） -->
+      <div id="mainCatFilterBar" class="hidden flex flex-wrap items-center gap-1.5">
+        <button onclick="setMainCatFilter('ALL')" id="filterMainAll"
           class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white shadow-xs transition cursor-pointer">全部類別</button>
-        <button type="button" onclick="setMainCatFilter('欠費')" id="filterMainArrears"
+        <button onclick="setMainCatFilter('欠費')" id="filterMainArrears"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition cursor-pointer">🔴 欠費</button>
-        <button type="button" onclick="setMainCatFilter('退費')" id="filterMainRefund"
+        <button onclick="setMainCatFilter('退費')" id="filterMainRefund"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition cursor-pointer">🔵 退費</button>
-        <button type="button" onclick="setMainCatFilter('行政業務')" id="filterMainAdmin"
+        <button onclick="setMainCatFilter('行政業務')" id="filterMainAdmin"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition cursor-pointer">🟢 行政業務</button>
-        <button type="button" onclick="setMainCatFilter('看診未批')" id="filterMainUnbilled"
+        <button onclick="setMainCatFilter('看診未批')" id="filterMainUnbilled"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-orange-700 border border-orange-200 hover:bg-orange-50 transition cursor-pointer">🟠 看診未批</button>
       </div>
 
-      <!-- 主管專用：未結案催帳總覽儀表板 & 超過 30 天未追蹤逾期警示看板（支援收合/展開） -->
-      <div id="supervisorDashboard" class="hidden bg-gradient-to-br from-slate-900 via-slate-800 to-[#0f5c52] text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-md border border-amber-400/30 transition-all">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div onclick="toggleSupervisorDashboard()" class="flex flex-wrap items-center gap-2 cursor-pointer select-none flex-1 min-w-0">
-            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-xs font-extrabold flex items-center gap-1 shadow-2xs shrink-0">
-              <i class="fa-solid fa-crown"></i>
-              <span>主管督導總覽</span>
+      <!-- 子類別次級快速篩選列 -->
+      <div id="subCatFilterBar" class="hidden bg-white/90 px-3.5 py-2.5 rounded-2xl border border-slate-200/90 flex flex-wrap items-center gap-1.5 shadow-2xs">
+        <span class="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
+          <i class="fa-solid fa-tags text-teal-700"></i>
+          <span>子類別：</span>
+        </span>
+        <div id="subCatFilterButtons" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <!-- 催款進度快速篩選列 -->
+      <div id="collectionFilterBar" class="hidden bg-white/80 px-3.5 py-2 rounded-2xl border border-slate-200/80 flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-bell-concierge text-indigo-600 mr-1"></i>催繳進度：</span>
+        <button onclick="setCollectionFilter('ALL')" id="colFilterAll"
+          class="px-3 py-1 rounded-full text-xs font-bold bg-teal-700 text-white shadow-2xs transition cursor-pointer">全部進度</button>
+        <button onclick="setCollectionFilter('NONE')" id="colFilterNone"
+          class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">🔔 尚未催款/寄信</button>
+        <button onclick="setCollectionFilter('CALLED')" id="colFilterCalled"
+          class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">📞 已電催紀錄</button>
+        <button onclick="setCollectionFilter('LETTER')" id="colFilterLetter"
+          class="px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition cursor-pointer">✉️ 已寄催繳信</button>
+      </div>
+
+      <!-- 主管專屬督導儀表板（可收合／展開，含超過 30 天未追蹤逾期篩選） -->
+      <section id="supervisorDashboard" class="hidden bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white rounded-2xl shadow-md border border-amber-400/40 overflow-hidden transition-all">
+        <div onclick="toggleSupervisorDashboard()" class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-white/5 transition select-none">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold tracking-wide">
+              <i class="fa-solid fa-crown mr-1"></i>主管督導總覽
             </span>
-            <span id="dashFullSubtitle" class="text-xs sm:text-sm font-bold text-slate-200 truncate">全庫未結案個案即時統計與 30 天逾期追蹤警示</span>
-            <!-- 收合狀態下顯示的精簡重點摘要膠囊 -->
-            <div id="dashCompactSummary" class="hidden flex flex-wrap items-center gap-1.5 text-xs font-bold">
-              <span class="px-2 py-0.5 rounded-md bg-white/10 text-teal-200 border border-white/15" id="dashCompactTotal">未結案 0 筆</span>
-              <span class="px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-200 border border-rose-400/40" id="dashCompactOverdue">⚠️ 逾30天 0 筆</span>
+            <span id="dashFullSubtitle" class="text-xs text-slate-300 font-medium">全庫未結案個案即時統計與 30 天逾期追蹤警示</span>
+            <div id="dashCompactSummary" class="hidden flex flex-wrap items-center gap-1.5 text-xs">
+              <span id="dashCompactTotal" class="px-2 py-0.5 rounded-md bg-white/10 text-teal-200 font-bold">未結案 0 筆</span>
+              <span id="dashCompactOverdue" class="px-2 py-0.5 rounded-md bg-rose-600/80 text-white font-extrabold">⚠️ 逾30天 0 筆</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2" onclick="event.stopPropagation()">
             <button type="button" id="dashResetFilterBtn" onclick="resetSupervisorDashboardFilter()"
-              class="hidden px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 border border-amber-300/30 text-xs font-bold transition cursor-pointer">
-              <i class="fa-solid fa-rotate-left mr-1"></i>清除篩選
+              class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 transition cursor-pointer">
+              <i class="fa-solid fa-filter-circle-xmark mr-1"></i>重設篩選
             </button>
-            <button type="button" id="dashToggleCollapseBtn" onclick="toggleSupervisorDashboard()"
-              class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
-              title="收合或展開主管督導總覽">
+            <button type="button" id="dashToggleBtn" onclick="toggleSupervisorDashboard()"
+              class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer">
               <i id="dashToggleIcon" class="fa-solid fa-chevron-up"></i>
               <span id="dashToggleText">收合</span>
             </button>
           </div>
         </div>
 
-        <div id="supervisorDashboardBody" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mt-3.5">
-          <!-- 卡片 1：未結案總計 -->
-          <div onclick="applySupervisorDashboardFilter('ALL')"
-            class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] font-semibold text-teal-200 flex items-center justify-between">
-              <span>未結案總筆數</span>
-              <i class="fa-solid fa-folder-open text-teal-300"></i>
+        <div id="supervisorDashboardBody" class="px-4 pb-4 pt-1 border-t border-white/10">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div onclick="applySupervisorDashboardFilter('ALL')"
+              class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-3 cursor-pointer transition">
+              <div class="text-[11px] text-slate-300 font-bold flex items-center justify-between">
+                <span>未結案總筆數</span>
+                <i class="fa-solid fa-folder-open text-teal-300"></i>
+              </div>
+              <div class="text-lg sm:text-xl font-extrabold text-white mt-1" id="dashTotalUnresolvedCount">0 筆</div>
+              <div class="text-xs font-bold text-teal-300 mt-0.5" id="dashTotalUnresolvedAmt">合計 $0</div>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashTotalUnresolvedCount">0 筆</div>
-            <div class="text-xs font-bold text-teal-200 mt-0.5" id="dashTotalUnresolvedAmt">合計 $0</div>
-          </div>
 
-          <!-- 卡片 2：欠費累計 -->
-          <div onclick="applySupervisorDashboardFilter('MAIN_欠費')"
-            class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] font-semibold text-rose-200 flex items-center justify-between">
-              <span>🔴 欠費未結案</span>
-              <i class="fa-solid fa-circle-exclamation text-rose-300"></i>
+            <div onclick="applySupervisorDashboardFilter('MAIN_欠費')"
+              class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 rounded-xl p-3 cursor-pointer transition">
+              <div class="text-[11px] text-rose-200 font-bold flex items-center justify-between">
+                <span>🔴 欠費未結案</span>
+                <i class="fa-solid fa-circle-exclamation text-rose-300"></i>
+              </div>
+              <div class="text-lg sm:text-xl font-extrabold text-white mt-1" id="dashArrearsCount">0 筆</div>
+              <div class="text-xs font-bold text-rose-200 mt-0.5" id="dashArrearsAmt">$0</div>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashArrearsCount">0 筆</div>
-            <div class="text-xs font-bold text-rose-200 mt-0.5" id="dashArrearsAmt">$0</div>
-          </div>
 
-          <!-- 卡片 3：退費 & 看診未批 -->
-          <div onclick="applySupervisorDashboardFilter('MAIN_看診未批')"
-            class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/30 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] font-semibold text-orange-200 flex items-center justify-between">
-              <span>🟠 看診未批 / 🔵 退費</span>
-              <i class="fa-solid fa-file-invoice-dollar text-orange-300"></i>
+            <div onclick="applySupervisorDashboardFilter('MAIN_看診未批')"
+              class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/30 rounded-xl p-3 cursor-pointer transition">
+              <div class="text-[11px] text-orange-200 font-bold flex items-center justify-between">
+                <span>🟠 看診未批 / 🔵 退費</span>
+                <i class="fa-solid fa-file-invoice-dollar text-orange-300"></i>
+              </div>
+              <div class="text-lg sm:text-xl font-extrabold text-white mt-1" id="dashUnbilledRefundCount">0 / 0 筆</div>
+              <div class="text-[11px] font-semibold text-orange-200 mt-0.5" id="dashUnbilledRefundAmt">未批 $0 ｜ 退費 $0</div>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashUnbilledRefundCount">0 / 0 筆</div>
-            <div class="text-xs font-bold text-orange-200 mt-0.5" id="dashUnbilledRefundAmt">未批 $0 ｜ 退費 $0</div>
-          </div>
 
-          <!-- 卡片 4：尚未催款/寄信 -->
-          <div onclick="applySupervisorDashboardFilter('NO_COLLECTION')"
-            class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] font-semibold text-amber-200 flex items-center justify-between">
-              <span>🔔 尚未電催／寄信</span>
-              <i class="fa-solid fa-bell text-amber-300"></i>
+            <div onclick="applySupervisorDashboardFilter('NO_COLLECTION')"
+              class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 rounded-xl p-3 cursor-pointer transition">
+              <div class="text-[11px] text-amber-200 font-bold flex items-center justify-between">
+                <span>🔔 尚未電催 / 寄信</span>
+                <i class="fa-solid fa-bell text-amber-300"></i>
+              </div>
+              <div class="text-lg sm:text-xl font-extrabold text-amber-300 mt-1" id="dashNoCollectionCount">0 筆</div>
+              <div class="text-[11px] text-amber-100/80 mt-0.5">點擊一鍵篩選待催個案</div>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold mt-1 text-amber-300" id="dashNoCollectionCount">0 筆</div>
-            <div class="text-[11px] font-semibold text-amber-100/90 mt-0.5">點擊一鍵篩選待催個案</div>
-          </div>
 
-          <!-- 卡片 5：超過 30 天未更新追蹤警示 -->
-          <div onclick="applySupervisorDashboardFilter('OVERDUE_30')" id="dashOverdue30Card"
-            class="col-span-2 lg:col-span-1 bg-rose-600/25 hover:bg-rose-600/35 border border-rose-400/50 rounded-xl p-3 cursor-pointer transition">
-            <div class="text-[11px] font-bold text-rose-200 flex items-center justify-between">
-              <span>⚠️ 超過 30 天未追蹤</span>
-              <i class="fa-solid fa-clock-rotate-left text-rose-300"></i>
+            <div id="dashOverdue30Card" onclick="applySupervisorDashboardFilter('OVERDUE_30')"
+              class="col-span-2 lg:col-span-1 bg-rose-600/25 hover:bg-rose-600/35 border border-rose-400/50 rounded-xl p-3 cursor-pointer transition">
+              <div class="text-[11px] text-rose-100 font-extrabold flex items-center justify-between">
+                <span>⚠️ 超過 30 天未追蹤</span>
+                <i class="fa-solid fa-clock-rotate-left text-rose-200"></i>
+              </div>
+              <div class="text-lg sm:text-xl font-extrabold text-white mt-1" id="dashOverdue30Count">0 筆</div>
+              <div class="text-[11px] text-rose-100 mt-0.5">點擊一鍵篩選逾期未更新</div>
             </div>
-            <div class="text-lg sm:text-xl font-extrabold mt-1 text-rose-200" id="dashOverdue30Count">0 筆</div>
-            <div class="text-[11px] font-semibold text-rose-100/90 mt-0.5" id="dashOverdue30Hint">點擊一鍵篩選逾期未更新</div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 動態子類別篩選列（點選特定大類別時自動展開） -->
-      <div id="subCatFilterBar" class="hidden flex flex-wrap items-center gap-2 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
-        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-tags text-teal-700 mr-1"></i>子類別篩選：</span>
-        <div id="subCatFilterButtons" class="flex flex-wrap items-center gap-1.5"></div>
-      </div>
-
-      <!-- 催繳進度快速篩選列（僅費用/追蹤分頁顯示） -->
-      <div id="collectionFilterBar" class="hidden flex flex-wrap items-center gap-2 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
-        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-phone-volume text-teal-700 mr-1"></i>催繳進度篩選：</span>
-        <button onclick="setCollectionFilter('ALL')" id="colFilterAll"
-          class="px-3 py-1 rounded-full text-xs font-bold bg-teal-700 text-white shadow-2xs transition cursor-pointer">全部進度</button>
-        <button onclick="setCollectionFilter('NONE')" id="colFilterNone"
-          class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">⚠️ 尚未催款/寄信</button>
-        <button onclick="setCollectionFilter('CALLED')" id="colFilterCalled"
-          class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">📞 已電催</button>
-        <button onclick="setCollectionFilter('LETTER')" id="colFilterLetter"
-          class="px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition cursor-pointer">✉️ 已寄催繳信</button>
-      </div>
-
-      <!-- 資料卡片列表容器 -->
+      <!-- 資料卡片列表容器（一般交班 / 病人費用追蹤） -->
       <div id="listContainer" class="space-y-3.5"></div>
+
+      <!-- ==================== 主管業務專區：第一部分「庫存盤點及領料統計」 ==================== -->
+      <section id="supervisorSection" class="hidden space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-amber-200 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-amber-950 text-xs font-extrabold">
+                  <i class="fa-solid fa-crown mr-1"></i>主管業務專區
+                </span>
+                <span class="text-xs font-bold text-slate-500">Part 1 · 新版領料系統叫貨紀錄與庫存盤點</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-800 mt-1">各組別耗材庫存管理、新版領料系統叫貨時間軸與盤點統計</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openInventoryItemModal()"
+                class="bg-[#0f5c52] hover:bg-[#0c4a42] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
+                <span>新增庫存品項</span>
+              </button>
+              <button type="button" onclick="exportInventoryCSV()"
+                class="px-3 py-2 bg-slate-100 hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer"
+                title="匯出庫存現況與領料統計 Excel CSV">
+                <i class="fa-solid fa-file-excel"></i>
+                <span class="hidden sm:inline">匯出報表</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 三大負責類別分頁（文具類 / 酒精類 / 紙張類） -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-layer-group text-amber-600 mr-1"></i>負責類別：</span>
+            <button type="button" onclick="setInvCategoryFilter('ALL')" id="invCatBtnAll"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white shadow-2xs transition cursor-pointer">全部類別總覽</button>
+            <button type="button" onclick="setInvCategoryFilter('文具類')" id="invCatBtnStationery"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition cursor-pointer">🖊️ 文具類</button>
+            <button type="button" onclick="setInvCategoryFilter('酒精類')" id="invCatBtnAlcohol"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 transition cursor-pointer">🧴 酒精類</button>
+            <button type="button" onclick="setInvCategoryFilter('紙張類')" id="invCatBtnPaper"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-amber-800 border border-amber-300 hover:bg-amber-50 transition cursor-pointer">📄 紙張類</button>
+          </div>
+        </div>
+
+        <!-- 庫存與本月領料統計摘要卡片 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="text-xs font-bold text-slate-500">管理品項數</div>
+            <div class="text-xl font-extrabold text-slate-800 mt-1" id="invStatTotalItems">0 項</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" id="invStatScopeLabel">目前檢視：全部類別</div>
+          </div>
+
+          <div class="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200 shadow-2xs">
+            <div class="text-xs font-bold text-rose-700 flex items-center justify-between">
+              <span>⚠️ 低於安全庫存（需叫貨）</span>
+              <i class="fa-solid fa-bell text-rose-500"></i>
+            </div>
+            <div class="text-xl font-extrabold text-rose-700 mt-1" id="invStatLowStock">0 項</div>
+            <div class="text-[11px] text-rose-600 mt-0.5">庫存 ≤ 安全警戒值</div>
+          </div>
+
+          <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200 shadow-2xs">
+            <div class="text-xs font-bold text-indigo-800 flex items-center justify-between">
+              <span>📤 本月領料出庫次數</span>
+              <i class="fa-solid fa-dolly text-indigo-600"></i>
+            </div>
+            <div class="text-xl font-extrabold text-indigo-900 mt-1" id="invStatMonthOutCount">0 筆</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5" id="invStatMonthOutQty">累計領用 0 單位</div>
+          </div>
+
+          <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 shadow-2xs">
+            <div class="text-xs font-bold text-emerald-800 flex items-center justify-between">
+              <span>📥 本月叫貨申請 / 入庫</span>
+              <i class="fa-solid fa-truck-ramp-box text-emerald-600"></i>
+            </div>
+            <div class="text-xl font-extrabold text-emerald-900 mt-1" id="invStatMonthInCount">0 筆</div>
+            <div class="text-[11px] text-emerald-700 mt-0.5" id="invStatMonthInQty">待回料領回：0 筆</div>
+          </div>
+        </div>
+
+        <!-- 品項現況與歷次叫貨申請時間軸卡片清單 -->
+        <div id="invItemsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+        <!-- 近期領料出庫／叫貨申請／盤點校正明細紀錄表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-teal-700"></i>
+              <span>近期領料出庫 / 叫貨申請 / 盤點校正流水帳</span>
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-500">顯示最近 50 筆異動紀錄</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">異動時間</th>
+                  <th class="py-2.5 px-3">類型</th>
+                  <th class="py-2.5 px-3">類別</th>
+                  <th class="py-2.5 px-3">品項名稱</th>
+                  <th class="py-2.5 px-3">領用組別/對象</th>
+                  <th class="py-2.5 px-3 text-right">異動數量</th>
+                  <th class="py-2.5 px-3 text-right">異動後庫存</th>
+                  <th class="py-2.5 px-3">備註</th>
+                  <th class="py-2.5 px-3">操作主管</th>
+                </tr>
+              </thead>
+              <tbody id="invLogsTableBody" class="divide-y divide-slate-100 bg-white">
+                <tr><td colspan="9" class="py-6 text-center text-slate-400">尚無異動紀錄</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
   <!-- ==================== 3. 一般交班 新增/編輯 Modal ==================== -->
   <div id="generalModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-6 py-4 bg-[#0f5c52] text-white flex justify-between items-center">
         <h3 id="generalModalTitle" class="font-bold text-base flex items-center gap-2">
           <i class="fa-solid fa-clipboard-list"></i>
@@ -492,19 +593,21 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">交班日期 <span class="text-rose-500">*</span></label>
-            <input type="date" id="genDate" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="date" id="genDate"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">交班人 <span class="text-rose-500">*</span></label>
-            <input type="text" id="genAuthor" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+            <input type="text" id="genAuthor"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:ring-2 focus:ring-teal-600 focus:outline-none">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">交班內容 <span class="text-rose-500">*</span></label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">交班內容說明 <span class="text-rose-500">*</span></label>
           <textarea id="genContent" rows="5"
             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm leading-relaxed focus:ring-2 focus:ring-teal-600 focus:outline-none"
-            placeholder="請詳細填寫交班事項、注意事項或待辦進度（可直接按 Ctrl+V 貼上截圖）..."></textarea>
+            placeholder="請輸入今日櫃檯作業、系統異常或注意事項（可直接按 Ctrl+V 貼上螢幕截圖）..."></textarea>
         </div>
 
         <div>
@@ -653,12 +756,10 @@
               <i class="fa-regular fa-clock mr-1"></i>存檔自動帶入時間與人員
             </span>
           </div>
-          <!-- 既有進度追蹤唯讀檢視區 -->
           <div id="arrExistingProgressBox" class="hidden bg-white/90 border border-teal-200 rounded-xl p-3 space-y-1">
             <div class="text-[11px] font-bold text-slate-400">先前已累計之追蹤進度：</div>
             <div id="arrExistingProgressText" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto"></div>
           </div>
-          <!-- 本次新增補充空白輸入框 -->
           <div>
             <label for="arrProgressAppendInput" class="block text-[11px] font-bold text-teal-800 mb-1">
               本次新增追蹤進度（留空則僅更新金額／註記）：
@@ -828,7 +929,7 @@
     </div>
   </div>
 
-  <!-- ==================== 5.8 匯入看診未批報表 (支援主管 Excel 刪除線過濾 & rgnotoc.rpt) Modal ==================== -->
+  <!-- ==================== 5.8 匯入看診未批報表 Modal ==================== -->
   <div id="unbilledImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-6 py-4 bg-orange-600 text-white flex justify-between items-center">
@@ -842,7 +943,6 @@
       </div>
 
       <div class="p-6 space-y-4 overflow-y-auto flex-1">
-        <!-- 檔案上傳區塊 -->
         <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -859,7 +959,6 @@
             </label>
           </div>
 
-          <!-- 已載入檔案資訊 ＋ Excel 月份分頁切換器 -->
           <div id="unbilledFileMetaRow" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-orange-200/80">
             <div id="unbilledFileStatus" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg"></div>
 
@@ -889,7 +988,6 @@
           </div>
         </details>
 
-        <!-- 解析預覽清單 -->
         <div id="unbilledPreviewSection" class="hidden space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 px-3.5 py-2.5 rounded-xl border border-slate-200">
             <div class="flex flex-wrap items-center gap-3">
@@ -953,9 +1051,8 @@
     </div>
   </div>
 
-  <!-- ==================== 6. 圖片燈箱預覽 Modal (支援旋轉與縮放) ==================== -->
+  <!-- ==================== 6. 圖片燈箱預覽 Modal ==================== -->
   <div id="lightboxModal" onclick="closeLightbox(event)" class="fixed inset-0 bg-slate-950/92 z-50 hidden flex flex-col items-center justify-center p-4 select-none">
-    <!-- 頂部浮動控制列 -->
     <div onclick="event.stopPropagation()" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 backdrop-blur-md border border-white/15 px-3 py-2 rounded-2xl shadow-2xl text-white">
       <button type="button" onclick="rotateLightbox(-90)"
         class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-teal-600 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
@@ -1002,7 +1099,6 @@
       </button>
     </div>
 
-    <!-- 圖片顯示畫布 -->
     <div onclick="closeLightbox(event)" class="w-full h-full flex items-center justify-center overflow-hidden pt-12">
       <img id="lightboxImg" src="" alt="附件預覽" onclick="event.stopPropagation()"
         class="rounded-xl shadow-2xl object-contain transition-transform duration-200 ease-out"
@@ -1081,7 +1177,6 @@
       </div>
 
       <div class="p-6 space-y-5 overflow-y-auto flex-1">
-        <!-- 1. 單位指定密碼設定區 -->
         <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
@@ -1106,7 +1201,6 @@
           </div>
         </div>
 
-        <!-- 2. 新增同仁帳號區 -->
         <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-2.5">
           <div class="text-xs font-extrabold text-teal-950 flex items-center gap-1.5">
             <i class="fa-solid fa-user-plus text-teal-700"></i>
@@ -1128,7 +1222,6 @@
           </div>
         </div>
 
-        <!-- 3. 現有同仁名單列表 -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-700">已建檔人員清單（離職/調職可一鍵切換為「停用」，立即撤銷登入權限）</span>
@@ -1159,11 +1252,222 @@
     </div>
   </div>
 
+  <!-- ==================== 9. 庫存品項新增/編輯 Modal ==================== -->
+  <div id="invItemModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-[#0f5c52] text-white flex justify-between items-center">
+        <h3 id="invItemModalTitle" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-box-open"></i>
+          <span>新增庫存品項</span>
+        </h3>
+        <button onclick="closeInvModals()" class="text-teal-200 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="invEditRowIndex">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">負責類別 <span class="text-rose-500">*</span></label>
+            <select id="invItemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              <option value="文具類">🖊️ 文具類</option>
+              <option value="酒精類">🧴 酒精類</option>
+              <option value="紙張類">📄 紙張類</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">規格單位 <span class="text-rose-500">*</span></label>
+            <input type="text" id="invItemUnit" placeholder="如：瓶 / 箱 / 捲 / 盒"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">品項名稱 <span class="text-rose-500">*</span></label>
+          <input type="text" id="invItemName" placeholder="例如：75%酒精 500ML / 醫療收據連續報表紙"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">庫別碼與回料日（新版領料系統）</label>
+            <input type="text" id="invItemWarehouseCode" placeholder="如：04645 藥庫（星期二回料）"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">常態每次叫貨量</label>
+            <input type="number" id="invItemDefaultOrder" min="0" step="1" placeholder="如：15"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">院內代碼（請購系統代碼）</label>
+            <input type="text" id="invItemMaterialCode" placeholder="輸入院內代碼"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">品項代碼（系統自動或自訂）</label>
+            <input type="text" id="invItemCodeDisplay" readonly placeholder="存檔自動產生 (INV-XXX)"
+              class="w-full px-3 py-2 border border-slate-200 bg-slate-100 text-slate-500 rounded-xl text-sm font-mono font-bold cursor-not-allowed">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">目前庫存數量 <span class="text-rose-500">*</span></label>
+            <input type="number" id="invItemStock" min="0" step="1" value="0"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-700 mb-1">安全庫存警戒值 <span class="text-rose-500">*</span></label>
+            <input type="number" id="invItemSafety" min="0" step="1" value="2"
+              class="w-full px-3 py-2 border border-rose-300 bg-rose-50/40 rounded-xl text-sm font-bold text-rose-900 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">現場領料提醒 / 負責主管備註</label>
+          <input type="text" id="invItemOwnerNote" placeholder="例如：▲下午要自己去藥庫領，不會通知"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none">
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeInvModals()" class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">取消</button>
+        <button id="invItemSubmitBtn" onclick="submitInventoryItem()" class="px-5 py-2 bg-[#0f5c52] hover:bg-[#0c4a42] text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer">儲存品項</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. 叫貨申請 / 領料出庫 / 盤點校正 Modal ==================== -->
+  <div id="invTxModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div id="invTxModalHeader" class="px-6 py-4 bg-indigo-700 text-white flex justify-between items-center">
+        <h3 id="invTxModalTitle" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-dolly"></i>
+          <span>登記領料出庫</span>
+        </h3>
+        <button onclick="closeInvModals()" class="text-white/80 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="invTxRowIndex">
+        <input type="hidden" id="invTxType">
+        <div id="invTxTargetInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 leading-relaxed whitespace-pre-line"></div>
+
+        <div id="invTxApplyDateGroup" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700">新版領料系統「申請日期」與預排多週排程 <span class="text-rose-500">*</span></label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="appendNextWeekOrderRow()"
+                class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold transition cursor-pointer">
+                <i class="fa-solid fa-plus mr-0.5"></i>＋下週(+7天)
+              </button>
+              <button type="button" onclick="generateFourWeeksOrderRows()"
+                class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 text-[11px] font-bold transition cursor-pointer"
+                title="依第一格日期自動產生連續 4 週預排叫貨">
+                一鍵排4週
+              </button>
+            </div>
+          </div>
+          <div id="invTxMultiScheduleList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+          <p class="text-[11px] text-slate-500">💡 支援提前預排多週叫貨（例如同時登記 12/10 叫 15 箱、12/17 叫 15 箱），到貨時再逐格點擊劃掉入庫。</p>
+        </div>
+
+        <div id="invTxDeptGroup">
+          <label class="block text-xs font-bold text-slate-700 mb-1">領用組別 / 櫃檯 <span class="text-rose-500">*</span></label>
+          <select id="invTxDept" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+            <option value="門診批價組">門診批價組</option>
+            <option value="急診批價組">急診批價組</option>
+            <option value="住院批價組">住院批價組</option>
+            <option value="帳務稽核組">帳務稽核組</option>
+            <option value="行政證件組">行政證件組</option>
+            <option value="課室公用">課室公用</option>
+          </select>
+        </div>
+
+        <div id="invTxSingleQtyGroup">
+          <label id="invTxQtyLabel" class="block text-xs font-bold text-slate-700 mb-1">領料數量 <span class="text-rose-500">*</span></label>
+          <input type="number" id="invTxQty" min="0" step="1" placeholder="請輸入數量"
+            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-base font-extrabold text-slate-800 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">備註說明（選填）</label>
+          <input type="text" id="invTxNote" placeholder="例如：某櫃檯領用 / 藥庫請購 / 月底實盤..."
+            onkeydown="if(event.key==='Enter') submitInventoryTx()"
+            class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeInvModals()" class="px-4 py-2 border border-slate-300 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">取消</button>
+        <button id="invTxSubmitBtn" onclick="submitInventoryTx()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer">確認送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. 修改已登記叫貨排程 Modal ==================== -->
+  <div id="invOrderEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-teal-800 text-white flex justify-between items-center">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>修改叫貨登記數量 / 日期</span>
+        </h3>
+        <button onclick="closeInvOrderEditModal()" class="text-teal-200 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <input type="hidden" id="editOrderLogRowIndex">
+        <input type="hidden" id="editOrderIsAlcohol">
+        <div id="editOrderItemInfo" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 leading-relaxed"></div>
+
+        <!-- 酒精類專屬：一鍵確認已至器材庫領回入庫 -->
+        <div id="editOrderAlcoholReceiveBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-950">🧴 酒精類需自行至器材庫領取：</div>
+          <button type="button" onclick="confirmOrderReceivedFromEditModal()"
+            class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-check-double"></i>
+            <span>已至器材庫領回（劃線並加入庫存）</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">申請日期 <span class="text-rose-500">*</span></label>
+            <input type="text" id="editOrderDateInput" placeholder="如 12/17"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-extrabold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+          <div>
+            <label id="editOrderQtyLabel" class="block text-xs font-bold text-slate-700 mb-1">叫貨數量 <span class="text-rose-500">*</span></label>
+            <input type="number" id="editOrderQtyInput" min="1" step="1"
+              onkeydown="if(event.key==='Enter') submitEditInventoryOrder()"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-extrabold text-slate-800 focus:ring-2 focus:ring-teal-600 focus:outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button type="button" onclick="deleteInventoryOrderFromModal()"
+          class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer">
+          <i class="fa-solid fa-trash-can mr-1"></i>刪除排程
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeInvOrderEditModal()" class="px-3.5 py-1.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">取消</button>
+          <button type="button" id="saveEditOrderBtn" onclick="submitEditInventoryOrder()" class="px-4 py-1.5 bg-[#0f5c52] hover:bg-[#0c4a42] text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">儲存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast 通知容器 -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
   <script>
-    // 安全性優化：避免於公開原始碼中直接暴露完整 GAS 明文網址，並支援機構專屬連線端點動態綁定
     const GAS_URL_STORAGE_KEY = 'tungs_billing_gas_url_v1';
     function resolveDefaultGasEndpoint() {
       const host = ['https://script.google.com', 'macros', 's'].join('/');
@@ -1188,24 +1492,24 @@
     let arrearsOverdue30Only = false;
     let generalDaysRange = 7;
     let arrearsDaysRange = 30;
+    let inventoryItems = [];
+    let inventoryLogs = [];
+    let invCategoryFilter = 'ALL';
     let lightboxRotation = 0;
     let lightboxScale = 1;
     const DASHBOARD_COLLAPSED_KEY = 'tungs_supervisor_dash_collapsed_v1';
     let isSupervisorDashCollapsed = localStorage.getItem(DASHBOARD_COLLAPSED_KEY) === '1';
 
-    // Modal 暫存附件狀態
     let existingImageUrls = [];
     let newCompressedImages = [];
     let editingOriginalAmount = 0;
 
-    // 看診未批匯入暫存狀態
     let parsedUnbilledRecords = [];
     let uploadedReportFilePayload = null;
     let currentExcelWorkbook = null;
     let currentExcelStrikeMap = {};
     let currentImportSourceType = 'rpt';
 
-    // 大類別與子類別階層設定
     const SUBCATEGORY_STORAGE_KEY = 'tungs_cashier_subcategories_v3';
     const DEFAULT_SUBCATEGORIES = {
       '欠費': ['允諾欠款', '帳務稽核(EIP或手工單)', '繳費機相關', '其他欠費'],
@@ -1229,7 +1533,7 @@
       input.type = isPwd ? 'text' : 'password';
       btn.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash text-sm"></i>' : '<i class="fa-regular fa-eye text-sm"></i>';
     }
-    // ==================== 雙重登入驗證（全程加密 POST + 一次性 Session Token，網址列零敏感參數） ====================
+
     async function handleLogin() {
       const staffId = document.getElementById('staffIdInput').value.trim();
       const deptPass = document.getElementById('deptPassInput').value.trim();
@@ -1265,9 +1569,7 @@
           generalData = Array.isArray(json.data) ? json.data : [];
           arrearsData = Array.isArray(json.arrearsData) ? json.arrearsData : [];
 
-          // 驗證成功後立即清除輸入框記憶體中的明文密碼
           document.getElementById('deptPassInput').value = '';
-
           enterAuthenticatedView();
           showToast(`歡迎回來，${currentStaff.name || currentStaff.id}`, 'success');
         } else {
@@ -1297,6 +1599,7 @@
           arrearsData = Array.isArray(json.arrearsData) ? json.arrearsData : [];
           updateBadges();
           renderCurrentTab();
+          if (currentStaff.isSupervisor) await fetchInventoryData();
           if (notify) showToast('資料已同步最新狀態', 'success');
         } else if (json.status === 'unauthorized') {
           showToast('登入憑證已逾時，請重新驗證登入', 'error');
@@ -1606,7 +1909,6 @@
       return { icon: 'fa-file-lines', color: 'text-slate-600 bg-slate-100 border-slate-200', badge: 'FILE' };
     }
 
-    // 解析 Google Drive 檔案 ID
     function extractDriveFileId(rawUrl) {
       const str = String(rawUrl || '').trim();
       const match = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -1633,7 +1935,6 @@
       throw new Error(json.message || '附件讀取失敗');
     }
 
-    // 圖片載入失敗（私人權限阻擋直接公開存取）時，自動透過已驗證的 Session Token 安全載入
     async function loadProtectedThumb(imgEl, rawUrl) {
       if (imgEl.dataset.proxyLoaded) return;
       imgEl.dataset.proxyLoaded = '1';
@@ -1645,7 +1946,6 @@
       }
     }
 
-    // 透過已驗證 Session Token 安全下載私人雲端文件（不再依賴公開 Drive 連結）
     async function triggerSilentDownload(event, rawUrl, fileName) {
       if (event) event.preventDefault();
       showToast(`正在安全解密下載「${fileName}」...`, 'info');
@@ -1718,7 +2018,6 @@
       }, 3200);
     }
 
-    // ==================== 登入驗證與畫面切換 ====================
     function enterAuthenticatedView() {
       document.getElementById('userInfoDisplay').textContent = currentStaff.name
         ? `${currentStaff.name} (${currentStaff.id})`
@@ -1728,15 +2027,19 @@
       const manageCatBtn = document.getElementById('manageCategoriesBtn');
       const manageStaffBtn = document.getElementById('manageStaffBtn');
       const supDash = document.getElementById('supervisorDashboard');
+      const tabSup = document.getElementById('tabSupervisor');
       if (currentStaff.isSupervisor) {
         supBadge.classList.remove('hidden');
         manageCatBtn.classList.remove('hidden');
         if (manageStaffBtn) manageStaffBtn.classList.remove('hidden');
+        if (tabSup) tabSup.classList.remove('hidden');
+        fetchInventoryData();
       } else {
         supBadge.classList.add('hidden');
         manageCatBtn.classList.add('hidden');
         if (manageStaffBtn) manageStaffBtn.classList.add('hidden');
         if (supDash) supDash.classList.add('hidden');
+        if (tabSup) tabSup.classList.add('hidden');
       }
 
       populateSubCategoryDropdown();
@@ -1757,6 +2060,7 @@
       activeTab = tab;
       const tabGen = document.getElementById('tabGeneral');
       const tabArr = document.getElementById('tabArrears');
+      const tabSup = document.getElementById('tabSupervisor');
       const statusWrap = document.getElementById('statusFilterWrapper');
       const mainCatBar = document.getElementById('mainCatFilterBar');
       const subCatBar = document.getElementById('subCatFilterBar');
@@ -1764,10 +2068,40 @@
       const supDash = document.getElementById('supervisorDashboard');
       const importBtn = document.getElementById('importUnbilledBtn');
       const addBtnText = document.getElementById('addBtnText');
+      const listContainer = document.getElementById('listContainer');
+      const supSection = document.getElementById('supervisorSection');
+      const topToolBar = document.getElementById('topToolBar');
+      const dateRangeBar = document.getElementById('dateRangeBar');
+
+      const inactiveTabCls = 'py-1.5 px-1 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition cursor-pointer';
+      const activeTabCls = 'py-1.5 px-1 text-sm font-bold border-b-2 border-teal-700 text-teal-800 flex items-center gap-2 transition cursor-pointer';
+
+      if (tab === 'supervisor') {
+        if (!currentStaff.isSupervisor) return;
+        tabGen.className = inactiveTabCls;
+        tabArr.className = inactiveTabCls;
+        if (tabSup) tabSup.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-amber-600 text-amber-900 flex items-center gap-1.5 transition cursor-pointer';
+        if (topToolBar) topToolBar.classList.add('hidden');
+        if (dateRangeBar) dateRangeBar.classList.add('hidden');
+        mainCatBar.classList.add('hidden');
+        subCatBar.classList.add('hidden');
+        colFilterBar.classList.add('hidden');
+        if (supDash) supDash.classList.add('hidden');
+        if (listContainer) listContainer.classList.add('hidden');
+        if (supSection) supSection.classList.remove('hidden');
+        fetchInventoryData();
+        return;
+      }
+
+      if (topToolBar) topToolBar.classList.remove('hidden');
+      if (dateRangeBar) dateRangeBar.classList.remove('hidden');
+      if (listContainer) listContainer.classList.remove('hidden');
+      if (supSection) supSection.classList.add('hidden');
+      if (tabSup) tabSup.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-transparent text-amber-800 hover:text-amber-950 flex items-center gap-1.5 transition cursor-pointer';
 
       if (tab === 'general') {
-        tabGen.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-teal-700 text-teal-800 flex items-center gap-2 transition cursor-pointer';
-        tabArr.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition cursor-pointer';
+        tabGen.className = activeTabCls;
+        tabArr.className = inactiveTabCls;
         statusWrap.classList.add('hidden');
         mainCatBar.classList.add('hidden');
         subCatBar.classList.add('hidden');
@@ -1776,8 +2110,8 @@
         importBtn.classList.add('hidden');
         addBtnText.textContent = '新增一般交班';
       } else {
-        tabArr.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-teal-700 text-teal-800 flex items-center gap-2 transition cursor-pointer';
-        tabGen.className = 'py-1.5 px-1 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition cursor-pointer';
+        tabArr.className = activeTabCls;
+        tabGen.className = inactiveTabCls;
         statusWrap.classList.remove('hidden');
         mainCatBar.classList.remove('hidden');
         colFilterBar.classList.remove('hidden');
@@ -1791,12 +2125,10 @@
       renderCurrentTab();
     }
 
-    // ==================== 計算未結案個案「距離最後一次更新追蹤天數」（判斷是否超過 30 天未追蹤） ====================
     function getDaysSinceLastUpdate(row) {
       const nowMs = new Date().getTime();
       let latestMs = null;
 
-      // 1. 優先從「進度追蹤」中解析最新的 M/d HH:mm 或 yyyy/MM/dd 時間
       const progressStr = String(row['進度追蹤'] || '').trim();
       if (progressStr) {
         const ymdMatches = [...progressStr.matchAll(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/g)];
@@ -1819,7 +2151,6 @@
         });
       }
 
-      // 2. 檢查「異動歷程」中最後一筆 [yyyy/MM/dd HH:mm] 時間戳記
       const historyStr = String(row['異動歷程'] || '').trim();
       if (historyStr) {
         const histMatches = [...historyStr.matchAll(/\[(20\d{2})\/(\d{1,2})\/(\d{1,2})/g)];
@@ -1829,7 +2160,6 @@
         });
       }
 
-      // 3. 若無後續更新紀錄，則以「交班日期」或「建立時間」為基準
       if (latestMs === null) {
         const handoverTs = getHandoverTimestamp(row['交班日期']);
         const createdDate = row['建立時間'] ? new Date(row['建立時間']) : null;
@@ -1926,7 +2256,6 @@
         arrearsOverdue30Only = true;
         setMainCatFilter('ALL');
         setCollectionFilter('ALL');
-        // 自動切換為「全部歷史」，確保超過 30 天未更新的案件完整呈現
         arrearsDaysRange = 'ALL';
         document.getElementById('filterStartDate').value = '';
         document.getElementById('filterEndDate').value = '';
@@ -1946,7 +2275,6 @@
       renderCurrentTab();
     }
 
-    // ==================== 智慧天數範圍控制 ====================
     function setQuickDaysRange(val) {
       if (activeTab === 'general') {
         generalDaysRange = val;
@@ -2122,7 +2450,6 @@
       renderCurrentTab();
     }
 
-    // 自動拆分「背景說明（首次建檔）」與「進度追蹤（第二次起）」並向下相容舊資料【追蹤狀況】格式
     function splitBackgroundAndProgress(row) {
       const rawBg = String(row['欠費說明與進度'] || '').trim();
       const explicitProgress = String(row['進度追蹤'] || '').trim();
@@ -2181,7 +2508,7 @@
       renderCurrentTab();
       const kw = (document.getElementById('searchInput')?.value || '').trim();
       const listEl = document.getElementById('listContainer');
-      if (kw.length > 0 && listEl) {
+      if (kw.length > 0 && listEl && activeTab !== 'supervisor') {
         const rect = listEl.getBoundingClientRect();
         if (rect.top < 110) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2309,9 +2636,15 @@
     function renderCurrentTab() {
       const rawKw = document.getElementById('searchInput').value.trim();
       const kw = rawKw.toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !kw);
+
+      if (activeTab === 'supervisor') {
+        renderInventoryView();
+        return;
+      }
+
       const startStr = document.getElementById('filterStartDate')?.value || '';
       const endStr = document.getElementById('filterEndDate')?.value || '';
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !kw);
       document.getElementById('clearDateRangeBtn').classList.toggle('hidden', !startStr && !endStr);
 
       const searchBanner = document.getElementById('activeSearchBanner');
@@ -2448,7 +2781,6 @@
         return;
       }
 
-      // 建立「同病歷號（個案）」主管專用註記索引：只要同病歷號任一筆有主管註記，該病人所有未結案卡片自動繼承顯示
       const patientSupervisorNoteMap = {};
       arrearsData.forEach(row => {
         const pid = String(row['病歷號'] || '').trim();
@@ -2474,7 +2806,6 @@
         const splitText = splitBackgroundAndProgress(r);
         const idleDays = !isResolved ? getDaysSinceLastUpdate(r) : 0;
 
-        // 僅在「退費」類別顯示原支付方式，欠費／行政業務／看診未批一律不顯示付費方式
         const showPayBadge = (parsedCat.main === '退費') && payMethod && payMethod !== '免';
         const payBadgeHtml = showPayBadge
           ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold">${escapeHtml(payMethod)}</span>`
@@ -2528,7 +2859,6 @@
                   病歷號：${escapeHtml(r['病歷號'] || '')} ・ ${escapeHtml(r['病人姓名'] || '')}
                 </span>
 
-                <!-- 金額顯示 -->
                 <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 font-extrabold text-sm ${isResolved ? 'text-slate-500 line-through' : style.amountText}">
                   $${amount.toLocaleString()}
                 </span>
@@ -2572,7 +2902,6 @@
               </div>
             </div>
 
-            <!-- 1. 背景說明（首次建檔事由） -->
             <div class="space-y-1">
               <div class="text-[11px] font-bold text-slate-400 flex items-center gap-1">
                 <i class="fa-solid fa-file-lines text-slate-400"></i>
@@ -2581,7 +2910,6 @@
               <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed break-words">${escapeHtml(splitText.background)}</div>
             </div>
 
-            <!-- 2. 進度追蹤（第二次起後續聯繫與處理紀錄） -->
             ${splitText.progress ? `
               <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/90 space-y-1">
                 <div class="text-[11px] font-bold text-teal-800 flex items-center gap-1">
@@ -2788,7 +3116,7 @@
           nextSupervisor
         });
         if (json.status === 'success') {
-          showToast(json.message || '已更新權限', 'success');
+          showToast(json.message || '已更新角色權限', 'success');
           await loadStaffAdminData();
         } else {
           showToast(json.message || '操作失敗', 'error');
@@ -2798,6 +3126,644 @@
       }
     }
 
+    // ==================== 主管業務專區：新版領料系統叫貨紀錄與庫存盤點 ====================
+    async function fetchInventoryData() {
+      if (!currentStaff.isSupervisor || !currentSessionToken) return;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'getInventoryData'
+        });
+        if (json.status === 'success') {
+          inventoryItems = Array.isArray(json.items) ? json.items : [];
+          inventoryLogs = Array.isArray(json.logs) ? json.logs : [];
+          updateLowStockBadge();
+          if (activeTab === 'supervisor') renderInventoryView();
+        }
+      } catch (err) {}
+    }
+
+    function updateLowStockBadge() {
+      const badge = document.getElementById('countLowStockBadge');
+      if (!badge) return;
+      const lowCount = inventoryItems.filter(it => it.stock <= it.safetyStock).length;
+      if (lowCount > 0) {
+        badge.textContent = `${lowCount} 缺貨`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function setInvCategoryFilter(cat) {
+      invCategoryFilter = cat;
+      const styles = {
+        'ALL': { id: 'invCatBtnAll', active: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-white shadow-2xs transition cursor-pointer', inactive: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition cursor-pointer' },
+        '文具類': { id: 'invCatBtnStationery', active: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-2xs transition cursor-pointer', inactive: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition cursor-pointer' },
+        '酒精類': { id: 'invCatBtnAlcohol', active: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-700 text-white shadow-2xs transition cursor-pointer', inactive: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 transition cursor-pointer' },
+        '紙張類': { id: 'invCatBtnPaper', active: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-600 text-white shadow-2xs transition cursor-pointer', inactive: 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-amber-800 border border-amber-300 hover:bg-amber-50 transition cursor-pointer' }
+      };
+      Object.entries(styles).forEach(([k, cfg]) => {
+        const el = document.getElementById(cfg.id);
+        if (el) el.className = (k === cat) ? cfg.active : cfg.inactive;
+      });
+      renderInventoryView();
+    }
+
+    function renderInventoryView() {
+      const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const filteredItems = inventoryItems.filter(it => {
+        if (invCategoryFilter !== 'ALL' && it.category !== invCategoryFilter) return false;
+        if (kw) {
+          const txt = `${it.itemId} ${it.category} ${it.name} ${it.warehouseCode || ''} ${it.materialCode || ''} ${it.ownerNote}`.toLowerCase();
+          if (!txt.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const filteredLogs = inventoryLogs.filter(lg => {
+        if (invCategoryFilter !== 'ALL' && lg.category !== invCategoryFilter) return false;
+        if (kw) {
+          const txt = `${lg.itemName} ${lg.dept} ${lg.note} ${lg.operator}`.toLowerCase();
+          if (!txt.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const currentYm = getTodayISO().slice(0, 7).replace('-', '/');
+      const monthOutLogs = filteredLogs.filter(l => l.type === '領料出庫' && l.timestamp.startsWith(currentYm));
+      const monthOrderLogs = filteredLogs.filter(l => (l.type === '叫貨申請' || l.type === '叫貨入庫') && l.timestamp.startsWith(currentYm));
+      const pendingAlcoholCount = filteredLogs.filter(l => l.type === '叫貨申請' && l.receiveStatus === '待回料' && String(l.category || '').includes('酒精')).length;
+      const totalOutQty = monthOutLogs.reduce((acc, l) => acc + Math.abs(l.qty), 0);
+      const lowStockCount = filteredItems.filter(it => it.stock <= it.safetyStock).length;
+
+      document.getElementById('invStatTotalItems').textContent = `${filteredItems.length} 項`;
+      document.getElementById('invStatScopeLabel').textContent = `目前檢視：${invCategoryFilter === 'ALL' ? '全部類別' : invCategoryFilter}`;
+      document.getElementById('invStatLowStock').textContent = `${lowStockCount} 項`;
+      document.getElementById('invStatMonthOutCount').textContent = `${monthOutLogs.length} 筆`;
+      document.getElementById('invStatMonthOutQty').textContent = `累計領用 ${totalOutQty} 單位`;
+      document.getElementById('invStatMonthInCount').textContent = `${monthOrderLogs.length} 筆`;
+      document.getElementById('invStatMonthInQty').textContent = `酒精類待自領：${pendingAlcoholCount} 筆`;
+
+      const catBadgeMap = {
+        '文具類': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        '酒精類': 'bg-teal-50 text-teal-800 border-teal-200',
+        '紙張類': 'bg-amber-50 text-amber-800 border-amber-300'
+      };
+
+      const grid = document.getElementById('invItemsGrid');
+      if (filteredItems.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-sm">目前此類別下尚無庫存品項，可點擊右上方「新增庫存品項」建檔</div>`;
+      } else {
+        grid.innerHTML = filteredItems.map(it => {
+          const isLow = it.stock <= it.safetyStock;
+          const isAlcohol = String(it.category || '').includes('酒精');
+          const badgeCls = catBadgeMap[it.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const itemOrders = inventoryLogs
+            .filter(lg => lg.itemId === it.itemId && (lg.type === '叫貨申請' || lg.type === '叫貨入庫'))
+            .slice(0, 8)
+            .reverse();
+
+          const orderCellsHtml = itemOrders.length > 0 ? `
+            <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span><i class="fa-solid fa-table-cells text-teal-700 mr-1"></i>${isAlcohol ? '叫貨排程（點擊可確認領回或修改數量）' : '已登記領料排程（點擊格子可修改數量／日期）'}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${itemOrders.map(ord => {
+                  const isPending = ord.type === '叫貨申請' && ord.receiveStatus === '待回料';
+                  const dLabel = formatShortMdDate(ord.applyDate || ord.timestamp);
+                  const qLabel = Math.abs(ord.qty);
+                  if (isPending && isAlcohol) {
+                    return `
+                      <button type="button" onclick="openEditOrderModal(${ord.logRowIndex})"
+                        class="min-w-[54px] px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 text-xs font-extrabold transition flex flex-col items-center leading-tight shadow-2xs cursor-pointer"
+                        title="點擊可確認已領回入庫，或修改數量／日期">
+                        <span>${escapeHtml(dLabel)}</span>
+                        <span class="border-t border-current/30 w-full text-center mt-0.5 pt-0.5">${qLabel}</span>
+                        <span class="text-[9px] mt-0.5">待自領</span>
+                      </button>`;
+                  }
+                  if (!isAlcohol) {
+                    return `
+                      <button type="button" onclick="openEditOrderModal(${ord.logRowIndex})"
+                        class="min-w-[54px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 hover:border-emerald-500 text-xs font-extrabold flex flex-col items-center leading-tight transition cursor-pointer group"
+                        title="點擊修改「${escapeHtml(dLabel)}」叫貨數量或日期">
+                        <span>${escapeHtml(dLabel)}</span>
+                        <span class="border-t border-emerald-200 w-full text-center mt-0.5 pt-0.5">${qLabel}</span>
+                        <span class="text-[9px] text-emerald-700 mt-0.5">已登記 ✎</span>
+                      </button>`;
+                  }
+                  return `
+                    <div class="min-w-[54px] px-2.5 py-1 rounded-lg bg-white text-slate-400 border border-slate-200 text-xs font-bold flex flex-col items-center leading-tight line-through decoration-rose-500 decoration-2"
+                      title="已領回入庫（${escapeHtml(ord.note || ord.timestamp)}）">
+                      <span>${escapeHtml(dLabel)}</span>
+                      <span class="border-t border-slate-200 w-full text-center mt-0.5 pt-0.5">${qLabel}</span>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>` : '';
+
+          return `
+            <div class="bg-white rounded-2xl p-4 shadow-2xs border ${isLow ? 'border-rose-300 bg-rose-50/15' : 'border-slate-200'} flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${badgeCls}">${escapeHtml(it.category)}</span>
+                    ${it.itemId ? `<button type="button" onclick="copyHospitalItemCode('${escapeHtml(it.itemId).replace(/'/g, "\\'")}')" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-mono font-bold transition inline-flex items-center gap-1 cursor-pointer" title="點擊複製系統品項代碼"><span>品項代碼：${escapeHtml(it.itemId)}</span><i class="fa-regular fa-copy text-[10px]"></i></button>` : ''}
+                    ${it.materialCode ? `<button type="button" onclick="copyHospitalItemCode('${escapeHtml(it.materialCode).replace(/'/g, "\\'")}')" class="px-2.5 py-0.5 rounded-full bg-slate-800 hover:bg-teal-700 text-white text-[11px] font-mono font-bold transition inline-flex items-center gap-1 cursor-pointer" title="點擊複製院內代碼貼至領料系統"><span>院內代碼：${escapeHtml(it.materialCode)}</span><i class="fa-regular fa-copy text-[10px]"></i></button>` : ''}
+                    ${it.warehouseCode ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100/80 text-amber-950 border border-amber-300 text-[11px] font-extrabold">${escapeHtml(it.warehouseCode)}</span>` : ''}
+                    ${isLow ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">⚠️ 需叫貨補貨</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">庫存充足</span>`}
+                  </div>
+                  <h4 class="text-base font-extrabold text-slate-800">${escapeHtml(it.name)}</h4>
+                  ${it.ownerNote ? `<p class="text-xs font-semibold text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-lg px-2 py-0.5 inline-block">${escapeHtml(it.ownerNote)}</p>` : ''}
+                </div>
+
+                <div class="text-right shrink-0 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                  <div class="text-[11px] font-bold text-slate-400">現有庫存</div>
+                  <div class="text-xl font-extrabold ${isLow ? 'text-rose-600' : 'text-teal-800'}">${it.stock} <span class="text-xs font-bold">${escapeHtml(it.unit)}</span></div>
+                  <div class="text-[11px] font-semibold text-slate-500">安全值：${it.safetyStock} ${escapeHtml(it.unit)}</div>
+                </div>
+              </div>
+
+              ${orderCellsHtml}
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="openInventoryTxModal(${it.rowIndex}, '叫貨申請')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-file-pen mr-1"></i>叫貨
+                  </button>
+                  <button type="button" onclick="openInventoryTxModal(${it.rowIndex}, '領料出庫')"
+                    class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-dolly mr-1"></i>領料
+                  </button>
+                  <button type="button" onclick="openInventoryTxModal(${it.rowIndex}, '盤點校正')"
+                    class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-clipboard-check mr-1"></i>盤點
+                  </button>
+                </div>
+
+                <button type="button" onclick="openInventoryItemModal(${it.rowIndex})"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer" title="編輯品項">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const tbody = document.getElementById('invLogsTableBody');
+      const recentLogs = filteredLogs.slice(0, 50);
+      if (recentLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">目前尚無符合條件的異動流水紀錄</td></tr>`;
+      } else {
+        tbody.innerHTML = recentLogs.map(lg => {
+          const typeBadge = lg.type === '領料出庫'
+            ? 'bg-indigo-100 text-indigo-800'
+            : ((lg.type === '叫貨申請' || lg.type === '叫貨入庫') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900');
+          const qtyText = lg.qty > 0 ? `+${lg.qty}` : `${lg.qty}`;
+          const qtyColor = lg.qty > 0 ? 'text-emerald-700' : (lg.qty < 0 ? 'text-indigo-700' : 'text-slate-600');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(lg.timestamp)}</td>
+              <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${typeBadge}">${escapeHtml(lg.type)}</span></td>
+              <td class="py-2 px-3 font-bold text-slate-600 whitespace-nowrap">${escapeHtml(lg.category)}</td>
+              <td class="py-2 px-3 font-bold text-slate-800">${escapeHtml(lg.itemName)}</td>
+              <td class="py-2 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(lg.dept)}</td>
+              <td class="py-2 px-3 text-right font-mono font-extrabold ${qtyColor} whitespace-nowrap">${qtyText}</td>
+              <td class="py-2 px-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">${lg.afterStock}</td>
+              <td class="py-2 px-3 text-slate-600 max-w-xs truncate">${escapeHtml(lg.note)}</td>
+              <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(lg.operator)}</td>
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    function openInventoryItemModal(rowIndex = 0) {
+      if (!currentStaff.isSupervisor) return;
+      const existing = rowIndex ? inventoryItems.find(it => it.rowIndex === rowIndex) : null;
+      document.getElementById('invEditRowIndex').value = existing ? existing.rowIndex : '';
+      document.getElementById('invItemModalTitle').innerHTML = existing
+        ? '<i class="fa-solid fa-pen-to-square"></i><span>編輯庫存品項設定</span>'
+        : '<i class="fa-solid fa-box-open"></i><span>新增庫存品項</span>';
+      document.getElementById('invItemCategory').value = existing ? existing.category : (invCategoryFilter !== 'ALL' ? invCategoryFilter : '文具類');
+      document.getElementById('invItemUnit').value = existing ? existing.unit : '瓶';
+      document.getElementById('invItemName').value = existing ? existing.name : '';
+      document.getElementById('invItemWarehouseCode').value = existing ? (existing.warehouseCode || '') : '';
+      document.getElementById('invItemMaterialCode').value = existing ? (existing.materialCode || '') : '';
+      document.getElementById('invItemCodeDisplay').value = existing ? (existing.itemId || '') : '存檔自動產生';
+      document.getElementById('invItemDefaultOrder').value = existing && existing.defaultOrderQty ? existing.defaultOrderQty : '';
+      document.getElementById('invItemStock').value = existing ? existing.stock : 0;
+      document.getElementById('invItemSafety').value = existing ? existing.safetyStock : 2;
+      document.getElementById('invItemOwnerNote').value = existing ? existing.ownerNote : '';
+      document.getElementById('invItemModal').classList.remove('hidden');
+    }
+
+    function openInventoryTxModal(rowIndex, txType) {
+      if (!currentStaff.isSupervisor) return;
+      const item = inventoryItems.find(it => it.rowIndex === rowIndex);
+      if (!item) return;
+
+      const nowTw = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+      const shortMd = `${nowTw.getMonth() + 1}/${nowTw.getDate()}`;
+      const defaultOrderAmt = item.defaultOrderQty || '';
+
+      document.getElementById('invTxRowIndex').value = item.rowIndex;
+      document.getElementById('invTxType').value = txType;
+      document.getElementById('invTxQty').value = txType === '盤點校正' ? item.stock : '';
+      document.getElementById('invTxNote').value = '';
+      const codePart = item.materialCode ? `（院內代碼：${item.materialCode}）` : '';
+      document.getElementById('invTxTargetInfo').textContent = `【${item.category}】${item.name}${codePart}${item.warehouseCode ? ' ｜ ' + item.warehouseCode : ''}\n目前庫存：${item.stock} ${item.unit}（安全庫存：${item.safetyStock} ${item.unit}）`;
+      const header = document.getElementById('invTxModalHeader');
+      const title = document.getElementById('invTxModalTitle');
+      const qtyLabel = document.getElementById('invTxQtyLabel');
+      const deptGroup = document.getElementById('invTxDeptGroup');
+      const applyDateGroup = document.getElementById('invTxApplyDateGroup');
+      const singleQtyGroup = document.getElementById('invTxSingleQtyGroup');
+      const submitBtn = document.getElementById('invTxSubmitBtn');
+
+      if (txType === '領料出庫') {
+        header.className = 'px-6 py-4 bg-indigo-700 text-white flex justify-between items-center';
+        title.innerHTML = '<i class="fa-solid fa-dolly"></i><span>登記領料出庫</span>';
+        qtyLabel.innerHTML = `本次領料數量 (${escapeHtml(item.unit)}) <span class="text-rose-500">*</span>`;
+        deptGroup.classList.remove('hidden');
+        applyDateGroup.classList.add('hidden');
+        singleQtyGroup.classList.remove('hidden');
+        submitBtn.className = 'px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer';
+      } else if (txType === '叫貨申請') {
+        header.className = 'px-6 py-4 bg-emerald-700 text-white flex justify-between items-center';
+        title.innerHTML = '<i class="fa-solid fa-file-pen"></i><span>登記／預排新版領料系統叫貨</span>';
+        deptGroup.classList.add('hidden');
+        applyDateGroup.classList.remove('hidden');
+        singleQtyGroup.classList.add('hidden');
+        submitBtn.className = 'px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer';
+        initOrderScheduleRows([{ dateStr: shortMd, qty: defaultOrderAmt }]);
+      } else {
+        header.className = 'px-6 py-4 bg-amber-600 text-white flex justify-between items-center';
+        title.innerHTML = '<i class="fa-solid fa-clipboard-check"></i><span>登記盤點校正</span>';
+        qtyLabel.innerHTML = `實際盤點數量 (${escapeHtml(item.unit)}) <span class="text-rose-500">*</span>`;
+        deptGroup.classList.add('hidden');
+        applyDateGroup.classList.add('hidden');
+        singleQtyGroup.classList.remove('hidden');
+        submitBtn.className = 'px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-sm transition cursor-pointer';
+      }
+
+      document.getElementById('invTxModal').classList.remove('hidden');
+    }
+
+    function formatShortMdDate(val) {
+      const str = String(val || '').trim();
+      if (!str) return '';
+      const mdOnly = str.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+      if (mdOnly) return `${Number(mdOnly[1])}/${Number(mdOnly[2])}`;
+      const ymd = str.match(/^\d{4}[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (ymd) return `${Number(ymd[1])}/${Number(ymd[2])}`;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+      return str;
+    }
+
+    function addDaysToShortMd(shortMd, daysToAdd) {
+      const m = String(shortMd || '').trim().match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+      const nowTw = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+      let baseDate = nowTw;
+      if (m) {
+        baseDate = new Date(nowTw.getFullYear(), parseInt(m[1], 10) - 1, parseInt(m[2], 10));
+      }
+      baseDate.setDate(baseDate.getDate() + daysToAdd);
+      return `${baseDate.getMonth() + 1}/${baseDate.getDate()}`;
+    }
+
+    function initOrderScheduleRows(rows) {
+      const listEl = document.getElementById('invTxMultiScheduleList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      rows.forEach(r => appendOrderScheduleRowDom(r.dateStr, r.qty));
+    }
+
+    function appendOrderScheduleRowDom(dateStr = '', qty = '') {
+      const listEl = document.getElementById('invTxMultiScheduleList');
+      if (!listEl) return;
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'inv-schedule-row flex items-center gap-2 bg-emerald-50/50 border border-emerald-200 p-2 rounded-xl';
+      rowDiv.innerHTML = `
+        <span class="text-xs font-extrabold text-emerald-800 shrink-0">日期</span>
+        <input type="text" class="inv-sched-date w-24 px-2.5 py-1.5 border border-emerald-300 bg-white rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="如 12/10" value="${escapeHtml(dateStr)}">
+        <span class="text-xs font-extrabold text-emerald-800 shrink-0">數量</span>
+        <input type="number" min="1" step="1" class="inv-sched-qty flex-1 px-2.5 py-1.5 border border-emerald-300 bg-white rounded-lg text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="箱/包數" value="${escapeHtml(qty)}">
+        <button type="button" onclick="if(document.querySelectorAll('.inv-schedule-row').length>1) this.closest('.inv-schedule-row').remove()"
+          class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 flex items-center justify-center shrink-0 transition cursor-pointer" title="移除此列">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>`;
+      listEl.appendChild(rowDiv);
+    }
+
+    function appendNextWeekOrderRow() {
+      const rows = Array.from(document.querySelectorAll('.inv-schedule-row'));
+      const lastRow = rows[rows.length - 1];
+      const lastDate = lastRow ? lastRow.querySelector('.inv-sched-date').value.trim() : '';
+      const lastQty = lastRow ? lastRow.querySelector('.inv-sched-qty').value.trim() : '';
+      const nextDate = addDaysToShortMd(lastDate, 7);
+      appendOrderScheduleRowDom(nextDate, lastQty);
+    }
+
+    function generateFourWeeksOrderRows() {
+      const firstRow = document.querySelector('.inv-schedule-row');
+      const startDate = firstRow ? firstRow.querySelector('.inv-sched-date').value.trim() : '';
+      const baseQty = firstRow ? firstRow.querySelector('.inv-sched-qty').value.trim() : '';
+      const rows = [];
+      for (let w = 0; w < 4; w++) {
+        rows.push({
+          dateStr: addDaysToShortMd(startDate, w * 7),
+          qty: baseQty
+        });
+      }
+      initOrderScheduleRows(rows);
+    }
+
+    function closeInvModals() {
+      document.getElementById('invItemModal').classList.add('hidden');
+      document.getElementById('invTxModal').classList.add('hidden');
+      closeInvOrderEditModal();
+    }
+
+    function openEditOrderModal(logRowIndex) {
+      if (!currentStaff.isSupervisor) return;
+      const ord = inventoryLogs.find(lg => lg.logRowIndex === logRowIndex);
+      if (!ord) return;
+      const item = inventoryItems.find(it => it.itemId === ord.itemId);
+      const unitStr = item ? item.unit : '';
+      const isAlcohol = String(ord.category || '').includes('酒精');
+
+      document.getElementById('editOrderLogRowIndex').value = ord.logRowIndex;
+      document.getElementById('editOrderIsAlcohol').value = isAlcohol ? '1' : '0';
+      document.getElementById('editOrderItemInfo').textContent = `【${ord.category}】${ord.itemName}${unitStr ? `（單位：${unitStr}）` : ''}`;
+      document.getElementById('editOrderDateInput').value = formatShortMdDate(ord.applyDate || ord.timestamp);
+      document.getElementById('editOrderQtyInput').value = Math.abs(ord.qty);
+      document.getElementById('editOrderQtyLabel').innerHTML = `叫貨數量${unitStr ? ` (${escapeHtml(unitStr)})` : ''} <span class="text-rose-500">*</span>`;
+      document.getElementById('editOrderAlcoholReceiveBox').classList.toggle('hidden', !(isAlcohol && ord.receiveStatus === '待回料'));
+
+      document.getElementById('invOrderEditModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editOrderQtyInput')?.focus(), 50);
+    }
+
+    function closeInvOrderEditModal() {
+      const el = document.getElementById('invOrderEditModal');
+      if (el) el.classList.add('hidden');
+    }
+
+    async function submitEditInventoryOrder() {
+      const logRowIndex = Number(document.getElementById('editOrderLogRowIndex').value);
+      const applyDate = document.getElementById('editOrderDateInput').value.trim();
+      const qty = Number(document.getElementById('editOrderQtyInput').value);
+
+      if (!logRowIndex || !applyDate || isNaN(qty) || qty <= 0) {
+        showToast('請輸入正確的申請日期與大於 0 的數量', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('saveEditOrderBtn');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'editInventoryOrder',
+          logRowIndex,
+          applyDate,
+          qty
+        });
+        if (json.status === 'success') {
+          closeInvOrderEditModal();
+          showToast(json.message || '已更新叫貨排程', 'success');
+          await fetchInventoryData();
+        } else {
+          showToast(json.message || '更新失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，更新失敗', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '儲存修改';
+      }
+    }
+
+    async function deleteInventoryOrderFromModal() {
+      const logRowIndex = Number(document.getElementById('editOrderLogRowIndex').value);
+      if (!logRowIndex) return;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'editInventoryOrder',
+          logRowIndex,
+          deleteOrder: true
+        });
+        if (json.status === 'success') {
+          closeInvOrderEditModal();
+          showToast(json.message || '已刪除該筆叫貨排程', 'info');
+          await fetchInventoryData();
+        } else {
+          showToast(json.message || '刪除失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，刪除失敗', 'error');
+      }
+    }
+
+    async function confirmOrderReceivedFromEditModal() {
+      const logRowIndex = Number(document.getElementById('editOrderLogRowIndex').value);
+      if (!logRowIndex) return;
+      closeInvOrderEditModal();
+      await confirmInventoryOrderReceived(logRowIndex);
+    }
+
+    async function submitInventoryItem() {
+      const rowIndex = Number(document.getElementById('invEditRowIndex').value) || 0;
+      const category = document.getElementById('invItemCategory').value;
+      const unit = document.getElementById('invItemUnit').value.trim() || '個';
+      const name = document.getElementById('invItemName').value.trim();
+      const warehouseCode = document.getElementById('invItemWarehouseCode').value.trim();
+      const materialCode = document.getElementById('invItemMaterialCode').value.trim();
+      const defaultOrderQty = Math.max(0, Number(document.getElementById('invItemDefaultOrder').value) || 0);
+      const stock = Number(document.getElementById('invItemStock').value);
+      const safetyStock = Number(document.getElementById('invItemSafety').value);
+      const ownerNote = document.getElementById('invItemOwnerNote').value.trim();
+
+      if (!name) {
+        showToast('請輸入品項名稱', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('invItemSubmitBtn');
+      btn.disabled = true;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveInventoryItem',
+          rowIndex,
+          category,
+          unit,
+          name,
+          warehouseCode,
+          materialCode,
+          defaultOrderQty,
+          stock,
+          safetyStock,
+          ownerNote
+        });
+        if (json.status === 'success') {
+          closeInvModals();
+          showToast(json.message || '品項已儲存', 'success');
+          await fetchInventoryData();
+        } else {
+          showToast(json.message || '儲存失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，儲存失敗', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitInventoryTx() {
+      const rowIndex = Number(document.getElementById('invTxRowIndex').value);
+      const txType = document.getElementById('invTxType').value;
+      const item = inventoryItems.find(it => it.rowIndex === rowIndex);
+      const dept = txType === '領料出庫' ? document.getElementById('invTxDept').value : (txType === '叫貨申請' ? (item?.warehouseCode || '新版領料系統') : '主管盤點');
+      const note = document.getElementById('invTxNote').value.trim();
+
+      const btn = document.getElementById('invTxSubmitBtn');
+      btn.disabled = true;
+
+      try {
+        if (txType === '叫貨申請') {
+          const schedRows = Array.from(document.querySelectorAll('.inv-schedule-row')).map(r => ({
+            applyDate: r.querySelector('.inv-sched-date').value.trim(),
+            qty: Number(r.querySelector('.inv-sched-qty').value)
+          })).filter(s => s.applyDate && s.qty > 0);
+
+          if (schedRows.length === 0) {
+            showToast('請至少填寫一筆有效的申請日期與數量', 'error');
+            btn.disabled = false;
+            return;
+          }
+
+          for (const sched of schedRows) {
+            const json = await postToGas({
+              sessionToken: currentSessionToken,
+              action: 'recordInventoryTx',
+              rowIndex,
+              txType: '叫貨申請',
+              dept,
+              applyDate: sched.applyDate,
+              qty: sched.qty,
+              note
+            });
+            if (json.status !== 'success') {
+              showToast(json.message || '叫貨登記失敗', 'error');
+              btn.disabled = false;
+              return;
+            }
+          }
+
+          closeInvModals();
+          showToast(schedRows.length > 1
+            ? `已成功預排 ${schedRows.length} 週叫貨排程（${schedRows.map(s => s.applyDate).join('、')}）`
+            : `已登記叫貨申請（${schedRows[0].applyDate}｜數量 ${schedRows[0].qty}）`, 'success');
+          await fetchInventoryData();
+          return;
+        }
+
+        const qty = Number(document.getElementById('invTxQty').value);
+        if (isNaN(qty) || (txType !== '盤點校正' && qty <= 0) || (txType === '盤點校正' && qty < 0)) {
+          showToast('請輸入正確的數量', 'error');
+          btn.disabled = false;
+          return;
+        }
+
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'recordInventoryTx',
+          rowIndex,
+          txType,
+          dept,
+          applyDate: '',
+          qty,
+          note
+        });
+        if (json.status === 'success') {
+          closeInvModals();
+          showToast(json.message || '庫存異動已完成', 'success');
+          await fetchInventoryData();
+        } else {
+          showToast(json.message || '操作失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，操作失敗', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function confirmInventoryOrderReceived(logRowIndex) {
+      if (!currentStaff.isSupervisor) return;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'confirmInventoryOrderReceived',
+          logRowIndex
+        });
+        if (json.status === 'success') {
+          showToast(json.message || '已確認回料入庫', 'success');
+          await fetchInventoryData();
+        } else {
+          showToast(json.message || '確認失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，確認失敗', 'error');
+      }
+    }
+
+    function copyHospitalItemCode(code) {
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast(`已複製院內代碼「${code}」，可直接貼上領料系統`, 'success');
+        }).catch(() => {
+          showToast(`院內代碼：${code}`, 'info');
+        });
+      } else {
+        showToast(`院內代碼：${code}`, 'info');
+      }
+    }
+
+    function exportInventoryCSV() {
+      const today = getTodayISO();
+      const rows = [['品項編號', '類別', '院內代碼', '庫別碼與回料日', '品項名稱', '單位', '常態叫貨量', '現有庫存', '安全庫存', '是否需叫貨', '領料提醒/備註', '最後異動時間']];
+      inventoryItems.forEach(it => {
+        rows.push([
+          it.itemId,
+          it.category,
+          it.materialCode || '',
+          it.warehouseCode || '',
+          it.name,
+          it.unit,
+          it.defaultOrderQty || '',
+          it.stock,
+          it.safetyStock,
+          it.stock <= it.safetyStock ? '需叫貨補貨' : '充足',
+          it.ownerNote,
+          it.updatedAt
+        ]);
+      });
+      downloadCSVFile(`批價課_新版領料系統庫存盤點表_${today}.csv`, rows);
+      showToast('已匯出新版領料系統庫存盤點 CSV 報表', 'success');
+    }
+
+    // ==================== 刪除紀錄 / 匯入看診未批 / 催款紀錄 / 新增編輯 ====================
     function openDeleteRecordModal(targetType, rowIndex) {
       if (!currentStaff.isSupervisor) return;
       document.getElementById('deleteTargetType').value = targetType;
@@ -2859,7 +3825,6 @@
       }
     }
 
-    // ==================== 看診未批名單解析引擎（支援主管整理 Excel 刪除線過濾 ＋ 原始 rgnotoc.rpt） ====================
     function openUnbilledImportModal() {
       parsedUnbilledRecords = [];
       uploadedReportFilePayload = null;
@@ -2923,7 +3888,6 @@
       readerBuffer.readAsArrayBuffer(file);
     }
 
-    // 透過 JSZip 直接讀取 .xlsx 內部的 xl/styles.xml 與 worksheet XML，100% 精準解析儲存格刪除線 (<strike/>)
     async function extractExcelStrikethroughMap(arrayBuffer) {
       const strikeMap = {};
       if (typeof JSZip === 'undefined') return strikeMap;
@@ -3736,7 +4700,6 @@
       }
     }
 
-    // ==================== 主管專用：子類別與催繳快選管理 ====================
     function openCategoryManager(initialTab = '欠費') {
       if (!currentStaff.isSupervisor) return;
       managerEditingIndex = -1;
@@ -4209,7 +5172,7 @@
       const rawPayMethod = document.getElementById('arrPayMethod').value;
       const cardLast4 = document.getElementById('arrCardLast4').value.trim();
       let payMethod = '免';
-      if (mainCategory !== '欠費' && mainCategory !== '行政業務' && mainCategory !== '看診未批') {
+      if (mainCategory !== '欠費' && mainCategory !== '行政業務' || mainCategory !== '看診未批') {
         if (rawPayMethod === '信用卡') {
           payMethod = cardLast4 ? `信用卡（末4碼：${cardLast4}）` : '信用卡';
         } else {
@@ -4335,7 +5298,6 @@
       }
     }
 
-    // ==================== 匯出 Excel CSV 報表 ====================
     function downloadCSVFile(filename, rows) {
       const csvContent = '\uFEFF' + rows.map(row =>
         row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
