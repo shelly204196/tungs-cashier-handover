@@ -164,6 +164,14 @@
               <span>管理類別與快選</span>
             </button>
 
+            <!-- 主管專用：同仁帳號與單位密碼管理後台 -->
+            <button id="manageStaffBtn" onclick="openStaffManagerModal()"
+              class="hidden bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+              title="主管權限：新增/停用同仁帳號與更新單位指定密碼">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>人員與密碼管理</span>
+            </button>
+
             <!-- 登入者資訊 -->
             <div class="flex items-center gap-1.5 bg-teal-950/50 border border-teal-600/50 px-3 py-1.5 rounded-xl">
               <i class="fa-solid fa-user-check text-teal-300 text-xs"></i>
@@ -341,17 +349,105 @@
 
       <!-- 大類別快速篩選標籤列（僅費用/追蹤分頁顯示） -->
       <div id="mainCatFilterBar" class="hidden flex flex-wrap items-center gap-2 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
-        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-filter text-teal-700 mr-1"></i>大類別篩選：</span>
-        <button onclick="setMainCatFilter('ALL')" id="filterMainAll"
-          class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white shadow-2xs transition cursor-pointer">全部</button>
-        <button onclick="setMainCatFilter('欠費')" id="filterMainArrears"
+        <span class="text-xs font-bold text-slate-600 mr-1"><i class="fa-solid fa-layer-group text-teal-700 mr-1"></i>類別篩選：</span>
+        <button type="button" onclick="setMainCatFilter('ALL')" id="filterMainAll"
+          class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white shadow-xs transition cursor-pointer">全部類別</button>
+        <button type="button" onclick="setMainCatFilter('欠費')" id="filterMainArrears"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition cursor-pointer">🔴 欠費</button>
-        <button onclick="setMainCatFilter('退費')" id="filterMainRefund"
+        <button type="button" onclick="setMainCatFilter('退費')" id="filterMainRefund"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition cursor-pointer">🔵 退費</button>
-        <button onclick="setMainCatFilter('行政業務')" id="filterMainAdmin"
+        <button type="button" onclick="setMainCatFilter('行政業務')" id="filterMainAdmin"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition cursor-pointer">🟢 行政業務</button>
-        <button onclick="setMainCatFilter('看診未批')" id="filterMainUnbilled"
+        <button type="button" onclick="setMainCatFilter('看診未批')" id="filterMainUnbilled"
           class="px-3 py-1 rounded-full text-xs font-bold bg-white text-orange-700 border border-orange-200 hover:bg-orange-50 transition cursor-pointer">🟠 看診未批</button>
+      </div>
+
+      <!-- 主管專用：未結案催帳總覽儀表板 & 超過 30 天未追蹤逾期警示看板（支援收合/展開） -->
+      <div id="supervisorDashboard" class="hidden bg-gradient-to-br from-slate-900 via-slate-800 to-[#0f5c52] text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-md border border-amber-400/30 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div onclick="toggleSupervisorDashboard()" class="flex flex-wrap items-center gap-2 cursor-pointer select-none flex-1 min-w-0">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-xs font-extrabold flex items-center gap-1 shadow-2xs shrink-0">
+              <i class="fa-solid fa-crown"></i>
+              <span>主管督導總覽</span>
+            </span>
+            <span id="dashFullSubtitle" class="text-xs sm:text-sm font-bold text-slate-200 truncate">全庫未結案個案即時統計與 30 天逾期追蹤警示</span>
+            <!-- 收合狀態下顯示的精簡重點摘要膠囊 -->
+            <div id="dashCompactSummary" class="hidden flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              <span class="px-2 py-0.5 rounded-md bg-white/10 text-teal-200 border border-white/15" id="dashCompactTotal">未結案 0 筆</span>
+              <span class="px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-200 border border-rose-400/40" id="dashCompactOverdue">⚠️ 逾30天 0 筆</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="dashResetFilterBtn" onclick="resetSupervisorDashboardFilter()"
+              class="hidden px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 border border-amber-300/30 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i>清除篩選
+            </button>
+            <button type="button" id="dashToggleCollapseBtn" onclick="toggleSupervisorDashboard()"
+              class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 border border-white/20 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              title="收合或展開主管督導總覽">
+              <i id="dashToggleIcon" class="fa-solid fa-chevron-up"></i>
+              <span id="dashToggleText">收合</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="supervisorDashboardBody" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mt-3.5">
+          <!-- 卡片 1：未結案總計 -->
+          <div onclick="applySupervisorDashboardFilter('ALL')"
+            class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-3 cursor-pointer transition">
+            <div class="text-[11px] font-semibold text-teal-200 flex items-center justify-between">
+              <span>未結案總筆數</span>
+              <i class="fa-solid fa-folder-open text-teal-300"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashTotalUnresolvedCount">0 筆</div>
+            <div class="text-xs font-bold text-teal-200 mt-0.5" id="dashTotalUnresolvedAmt">合計 $0</div>
+          </div>
+
+          <!-- 卡片 2：欠費累計 -->
+          <div onclick="applySupervisorDashboardFilter('MAIN_欠費')"
+            class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 rounded-xl p-3 cursor-pointer transition">
+            <div class="text-[11px] font-semibold text-rose-200 flex items-center justify-between">
+              <span>🔴 欠費未結案</span>
+              <i class="fa-solid fa-circle-exclamation text-rose-300"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashArrearsCount">0 筆</div>
+            <div class="text-xs font-bold text-rose-200 mt-0.5" id="dashArrearsAmt">$0</div>
+          </div>
+
+          <!-- 卡片 3：退費 & 看診未批 -->
+          <div onclick="applySupervisorDashboardFilter('MAIN_看診未批')"
+            class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/30 rounded-xl p-3 cursor-pointer transition">
+            <div class="text-[11px] font-semibold text-orange-200 flex items-center justify-between">
+              <span>🟠 看診未批 / 🔵 退費</span>
+              <i class="fa-solid fa-file-invoice-dollar text-orange-300"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-1 text-white" id="dashUnbilledRefundCount">0 / 0 筆</div>
+            <div class="text-xs font-bold text-orange-200 mt-0.5" id="dashUnbilledRefundAmt">未批 $0 ｜ 退費 $0</div>
+          </div>
+
+          <!-- 卡片 4：尚未催款/寄信 -->
+          <div onclick="applySupervisorDashboardFilter('NO_COLLECTION')"
+            class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 rounded-xl p-3 cursor-pointer transition">
+            <div class="text-[11px] font-semibold text-amber-200 flex items-center justify-between">
+              <span>🔔 尚未電催／寄信</span>
+              <i class="fa-solid fa-bell text-amber-300"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-1 text-amber-300" id="dashNoCollectionCount">0 筆</div>
+            <div class="text-[11px] font-semibold text-amber-100/90 mt-0.5">點擊一鍵篩選待催個案</div>
+          </div>
+
+          <!-- 卡片 5：超過 30 天未更新追蹤警示 -->
+          <div onclick="applySupervisorDashboardFilter('OVERDUE_30')" id="dashOverdue30Card"
+            class="col-span-2 lg:col-span-1 bg-rose-600/25 hover:bg-rose-600/35 border border-rose-400/50 rounded-xl p-3 cursor-pointer transition">
+            <div class="text-[11px] font-bold text-rose-200 flex items-center justify-between">
+              <span>⚠️ 超過 30 天未追蹤</span>
+              <i class="fa-solid fa-clock-rotate-left text-rose-300"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold mt-1 text-rose-200" id="dashOverdue30Count">0 筆</div>
+            <div class="text-[11px] font-semibold text-rose-100/90 mt-0.5" id="dashOverdue30Hint">點擊一鍵篩選逾期未更新</div>
+          </div>
+        </div>
       </div>
 
       <!-- 動態子類別篩選列（點選特定大類別時自動展開） -->
@@ -971,6 +1067,98 @@
     </div>
   </div>
 
+  <!-- ==================== 8. 主管專用：同仁帳號與單位密碼管理 Modal ==================== -->
+  <div id="staffManagerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center border-b border-amber-400/40">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-users-gear text-amber-400"></i>
+          <span>人員帳號與單位密碼管理後台（主管權限）</span>
+        </h3>
+        <button onclick="closeStaffManagerModal()" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto flex-1">
+        <!-- 1. 單位指定密碼設定區 -->
+        <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-key text-amber-600"></i>
+              <span>全課共用「單位指定密碼」（同步試算表 E1 儲存格）</span>
+            </span>
+            <span class="text-[11px] font-semibold text-amber-800">建議每 1～2 個月定期更換</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <input type="password" id="adminDeptPasswordInput" placeholder="載入中..."
+                class="w-full pl-3.5 pr-10 py-2 border border-amber-300 bg-white rounded-xl text-sm font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <button type="button" onclick="togglePassVisibility('adminDeptPasswordInput', this)"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer" title="顯示/隱藏密碼">
+                <i class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+            <button type="button" id="saveDeptPassBtn" onclick="saveAdminDeptPassword()"
+              class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition shrink-0 cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i>更新單位密碼
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 新增同仁帳號區 -->
+        <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-teal-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus text-teal-700"></i>
+            <span>新增批價課同仁登入權限</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <input type="text" id="newStaffIdInput" placeholder="員工代號 (如 12345)"
+              class="sm:col-span-4 px-3 py-2 border border-teal-300 bg-white rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <input type="text" id="newStaffNameInput" placeholder="同仁姓名 (如 王小明)"
+              class="sm:col-span-4 px-3 py-2 border border-teal-300 bg-white rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <label class="sm:col-span-2 inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none justify-center">
+              <input type="checkbox" id="newStaffIsSupCheckbox" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+              <span>設為主管</span>
+            </label>
+            <button type="button" id="addStaffAdminBtn" onclick="submitAddStaffAdmin()"
+              class="sm:col-span-2 py-2 px-3 bg-[#0f5c52] hover:bg-[#0c4a42] text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+              <i class="fa-solid fa-plus mr-1"></i>新增
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 現有同仁名單列表 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">已建檔人員清單（離職/調職可一鍵切換為「停用」，立即撤銷登入權限）</span>
+            <span id="staffAdminCountBadge" class="text-[11px] font-bold text-slate-500">載入中...</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">員工代號</th>
+                  <th class="py-2.5 px-3">姓名</th>
+                  <th class="py-2.5 px-3">角色權限</th>
+                  <th class="py-2.5 px-3">在職狀態</th>
+                  <th class="py-2.5 px-3 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="staffAdminTableBody" class="divide-y divide-slate-100 bg-white">
+                <tr><td colspan="5" class="py-6 text-center text-slate-400">資料讀取中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeStaffManagerModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition cursor-pointer">關閉視窗</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast 通知容器 -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
@@ -997,10 +1185,13 @@
     let arrearsMainCatFilter = 'ALL';
     let arrearsSubCatFilter = 'ALL';
     let arrearsCollectionFilter = 'ALL';
+    let arrearsOverdue30Only = false;
     let generalDaysRange = 7;
     let arrearsDaysRange = 30;
     let lightboxRotation = 0;
     let lightboxScale = 1;
+    const DASHBOARD_COLLAPSED_KEY = 'tungs_supervisor_dash_collapsed_v1';
+    let isSupervisorDashCollapsed = localStorage.getItem(DASHBOARD_COLLAPSED_KEY) === '1';
 
     // Modal 暫存附件狀態
     let existingImageUrls = [];
@@ -1251,7 +1442,37 @@
       populateSubCategoryDropdown();
       initClipboardPasteListener();
       updateQuickDaysUI();
+      applySupervisorDashboardCollapseUI();
     });
+
+    function toggleSupervisorDashboard() {
+      isSupervisorDashCollapsed = !isSupervisorDashCollapsed;
+      localStorage.setItem(DASHBOARD_COLLAPSED_KEY, isSupervisorDashCollapsed ? '1' : '0');
+      applySupervisorDashboardCollapseUI();
+    }
+
+    function applySupervisorDashboardCollapseUI() {
+      const bodyEl = document.getElementById('supervisorDashboardBody');
+      const fullSubEl = document.getElementById('dashFullSubtitle');
+      const compactEl = document.getElementById('dashCompactSummary');
+      const iconEl = document.getElementById('dashToggleIcon');
+      const textEl = document.getElementById('dashToggleText');
+      if (!bodyEl) return;
+
+      if (isSupervisorDashCollapsed) {
+        bodyEl.classList.add('hidden');
+        if (fullSubEl) fullSubEl.classList.add('hidden');
+        if (compactEl) compactEl.classList.remove('hidden');
+        if (iconEl) iconEl.className = 'fa-solid fa-chevron-down';
+        if (textEl) textEl.textContent = '展開';
+      } else {
+        bodyEl.classList.remove('hidden');
+        if (fullSubEl) fullSubEl.classList.remove('hidden');
+        if (compactEl) compactEl.classList.add('hidden');
+        if (iconEl) iconEl.className = 'fa-solid fa-chevron-up';
+        if (textEl) textEl.textContent = '收合';
+      }
+    }
 
     function initClipboardPasteListener() {
       document.addEventListener('paste', async (event) => {
@@ -1505,12 +1726,17 @@
 
       const supBadge = document.getElementById('supervisorBadge');
       const manageCatBtn = document.getElementById('manageCategoriesBtn');
+      const manageStaffBtn = document.getElementById('manageStaffBtn');
+      const supDash = document.getElementById('supervisorDashboard');
       if (currentStaff.isSupervisor) {
         supBadge.classList.remove('hidden');
         manageCatBtn.classList.remove('hidden');
+        if (manageStaffBtn) manageStaffBtn.classList.remove('hidden');
       } else {
         supBadge.classList.add('hidden');
         manageCatBtn.classList.add('hidden');
+        if (manageStaffBtn) manageStaffBtn.classList.add('hidden');
+        if (supDash) supDash.classList.add('hidden');
       }
 
       populateSubCategoryDropdown();
@@ -1535,6 +1761,7 @@
       const mainCatBar = document.getElementById('mainCatFilterBar');
       const subCatBar = document.getElementById('subCatFilterBar');
       const colFilterBar = document.getElementById('collectionFilterBar');
+      const supDash = document.getElementById('supervisorDashboard');
       const importBtn = document.getElementById('importUnbilledBtn');
       const addBtnText = document.getElementById('addBtnText');
 
@@ -1545,6 +1772,7 @@
         mainCatBar.classList.add('hidden');
         subCatBar.classList.add('hidden');
         colFilterBar.classList.add('hidden');
+        if (supDash) supDash.classList.add('hidden');
         importBtn.classList.add('hidden');
         addBtnText.textContent = '新增一般交班';
       } else {
@@ -1553,11 +1781,168 @@
         statusWrap.classList.remove('hidden');
         mainCatBar.classList.remove('hidden');
         colFilterBar.classList.remove('hidden');
+        if (supDash) supDash.classList.toggle('hidden', !currentStaff.isSupervisor);
         importBtn.classList.remove('hidden');
         addBtnText.textContent = '新增交班追蹤';
         renderSubCategoryFilterBar();
+        if (currentStaff.isSupervisor) updateSupervisorDashboard();
       }
       updateQuickDaysUI();
+      renderCurrentTab();
+    }
+
+    // ==================== 計算未結案個案「距離最後一次更新追蹤天數」（判斷是否超過 30 天未追蹤） ====================
+    function getDaysSinceLastUpdate(row) {
+      const nowMs = new Date().getTime();
+      let latestMs = null;
+
+      // 1. 優先從「進度追蹤」中解析最新的 M/d HH:mm 或 yyyy/MM/dd 時間
+      const progressStr = String(row['進度追蹤'] || '').trim();
+      if (progressStr) {
+        const ymdMatches = [...progressStr.matchAll(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/g)];
+        ymdMatches.forEach(m => {
+          const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          if (!isNaN(d.getTime()) && (latestMs === null || d.getTime() > latestMs)) latestMs = d.getTime();
+        });
+
+        const mdMatches = [...progressStr.matchAll(/(?:^|\n|\s|｜)(\d{1,2})\/(\d{1,2})(?:\s+\d{1,2}:\d{2})?/g)];
+        const nowObj = new Date();
+        mdMatches.forEach(m => {
+          const mon = Number(m[1]) - 1;
+          const day = Number(m[2]);
+          let yr = nowObj.getFullYear();
+          let candidate = new Date(yr, mon, day);
+          if (candidate.getTime() - nowMs > 7 * 86400 * 1000) {
+            candidate = new Date(yr - 1, mon, day);
+          }
+          if (!isNaN(candidate.getTime()) && (latestMs === null || candidate.getTime() > latestMs)) latestMs = candidate.getTime();
+        });
+      }
+
+      // 2. 檢查「異動歷程」中最後一筆 [yyyy/MM/dd HH:mm] 時間戳記
+      const historyStr = String(row['異動歷程'] || '').trim();
+      if (historyStr) {
+        const histMatches = [...historyStr.matchAll(/\[(20\d{2})\/(\d{1,2})\/(\d{1,2})/g)];
+        histMatches.forEach(m => {
+          const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          if (!isNaN(d.getTime()) && (latestMs === null || d.getTime() > latestMs)) latestMs = d.getTime();
+        });
+      }
+
+      // 3. 若無後續更新紀錄，則以「交班日期」或「建立時間」為基準
+      if (latestMs === null) {
+        const handoverTs = getHandoverTimestamp(row['交班日期']);
+        const createdDate = row['建立時間'] ? new Date(row['建立時間']) : null;
+        const createdTs = (createdDate && !isNaN(createdDate.getTime())) ? createdDate.getTime() : null;
+        latestMs = Math.max(handoverTs || 0, createdTs || 0) || null;
+      }
+
+      if (latestMs === null) return 0;
+      const diffDays = Math.floor((nowMs - latestMs) / (24 * 60 * 60 * 1000));
+      return Math.max(0, diffDays);
+    }
+
+    function updateSupervisorDashboard() {
+      if (!currentStaff.isSupervisor) return;
+      const unresolved = arrearsData.filter(r => String(r['狀態'] || '未結案').trim() !== '已結清');
+
+      let totalAmt = 0;
+      let arrearsCount = 0, arrearsAmt = 0;
+      let unbilledCount = 0, unbilledAmt = 0;
+      let refundCount = 0, refundAmt = 0;
+      let noCollectionCount = 0;
+      let overdue30Count = 0;
+
+      unresolved.forEach(r => {
+        const amt = Number(r['欠費金額']) || 0;
+        totalAmt += amt;
+        const parsedCat = parseCategoryField(r['追蹤類別']);
+        if (parsedCat.main === '欠費') {
+          arrearsCount++;
+          arrearsAmt += amt;
+        } else if (parsedCat.main === '看診未批') {
+          unbilledCount++;
+          unbilledAmt += amt;
+        } else if (parsedCat.main === '退費') {
+          refundCount++;
+          refundAmt += amt;
+        }
+
+        const colInfo = analyzeCollectionStatus(r);
+        if ((parsedCat.main === '欠費' || parsedCat.main === '看診未批') && colInfo.callCount === 0 && colInfo.letterCount === 0) {
+          noCollectionCount++;
+        }
+
+        if (getDaysSinceLastUpdate(r) >= 30) {
+          overdue30Count++;
+        }
+      });
+
+      document.getElementById('dashTotalUnresolvedCount').textContent = `${unresolved.length} 筆`;
+      document.getElementById('dashTotalUnresolvedAmt').textContent = `合計 $${totalAmt.toLocaleString()}`;
+      document.getElementById('dashArrearsCount').textContent = `${arrearsCount} 筆`;
+      document.getElementById('dashArrearsAmt').textContent = `$${arrearsAmt.toLocaleString()}`;
+      document.getElementById('dashUnbilledRefundCount').textContent = `${unbilledCount} / ${refundCount} 筆`;
+      document.getElementById('dashUnbilledRefundAmt').textContent = `未批 $${unbilledAmt.toLocaleString()} ｜ 退費 $${refundAmt.toLocaleString()}`;
+      document.getElementById('dashNoCollectionCount').textContent = `${noCollectionCount} 筆`;
+      document.getElementById('dashOverdue30Count').textContent = `${overdue30Count} 筆`;
+
+      const compactTotal = document.getElementById('dashCompactTotal');
+      const compactOverdue = document.getElementById('dashCompactOverdue');
+      if (compactTotal) compactTotal.textContent = `未結案 ${unresolved.length} 筆（$${totalAmt.toLocaleString()}）`;
+      if (compactOverdue) compactOverdue.textContent = `⚠️ 逾30天 ${overdue30Count} 筆`;
+
+      const overdueCard = document.getElementById('dashOverdue30Card');
+      if (overdueCard) {
+        overdueCard.className = arrearsOverdue30Only
+          ? 'col-span-2 lg:col-span-1 bg-rose-600 text-white border-2 border-amber-300 rounded-xl p-3 cursor-pointer shadow-lg transition'
+          : 'col-span-2 lg:col-span-1 bg-rose-600/25 hover:bg-rose-600/35 border border-rose-400/50 rounded-xl p-3 cursor-pointer transition';
+      }
+
+      const resetBtn = document.getElementById('dashResetFilterBtn');
+      if (resetBtn) {
+        const hasSpecialFilter = arrearsOverdue30Only || arrearsCollectionFilter !== 'ALL' || arrearsMainCatFilter !== 'ALL';
+        resetBtn.classList.toggle('hidden', !hasSpecialFilter);
+      }
+    }
+
+    function applySupervisorDashboardFilter(mode) {
+      setArrearsFilter('未結案');
+      arrearsOverdue30Only = false;
+
+      if (mode === 'ALL') {
+        setMainCatFilter('ALL');
+        setCollectionFilter('ALL');
+      } else if (mode === 'MAIN_欠費') {
+        setCollectionFilter('ALL');
+        setMainCatFilter('欠費');
+      } else if (mode === 'MAIN_看診未批') {
+        setCollectionFilter('ALL');
+        setMainCatFilter('看診未批');
+      } else if (mode === 'NO_COLLECTION') {
+        setMainCatFilter('ALL');
+        setCollectionFilter('NONE');
+      } else if (mode === 'OVERDUE_30') {
+        arrearsOverdue30Only = true;
+        setMainCatFilter('ALL');
+        setCollectionFilter('ALL');
+        // 自動切換為「全部歷史」，確保超過 30 天未更新的案件完整呈現
+        arrearsDaysRange = 'ALL';
+        document.getElementById('filterStartDate').value = '';
+        document.getElementById('filterEndDate').value = '';
+        updateQuickDaysUI();
+        showToast('已篩選出「超過 30 天未更新追蹤」的未結案個案', 'info');
+      }
+
+      updateSupervisorDashboard();
+      renderCurrentTab();
+    }
+
+    function resetSupervisorDashboardFilter() {
+      arrearsOverdue30Only = false;
+      setMainCatFilter('ALL');
+      setCollectionFilter('ALL');
+      updateSupervisorDashboard();
       renderCurrentTab();
     }
 
@@ -1819,7 +2204,7 @@
       const startStr = document.getElementById('filterStartDate')?.value || '';
       const endStr = document.getElementById('filterEndDate')?.value || '';
 
-      if (kw.length > 0) return true;
+      if (kw.length > 0 || (tabType === 'arrears' && arrearsOverdue30Only)) return true;
 
       const itemTs = getHandoverTimestamp(handoverDateVal);
 
@@ -1911,6 +2296,11 @@
         if (arrearsCollectionFilter === 'CALLED' && colInfo.callCount === 0) return false;
         if (arrearsCollectionFilter === 'LETTER' && colInfo.letterCount === 0) return false;
 
+        if (arrearsOverdue30Only) {
+          if (status === '已結清') return false;
+          if (getDaysSinceLastUpdate(r) < 30) return false;
+        }
+
         const text = `${r['編號'] || ''} ${parsedCat.main} ${parsedCat.sub} ${r['原支付方式'] || ''} ${r['病歷號'] || ''} ${r['病人姓名'] || ''} ${r['欠費說明與進度'] || ''} ${r['進度追蹤'] || ''} ${r['交班人'] || ''} ${r['主管專用註記'] || ''} ${r['催繳紀錄'] || ''}`.toLowerCase();
         return text.includes(kw);
       }), sortOrder);
@@ -1937,13 +2327,19 @@
         }
         renderGeneralList(filtered);
       } else {
+        if (currentStaff.isSupervisor) updateSupervisorDashboard();
         renderSubCategoryFilterBar();
         const filtered = getFilteredArrearsList();
-        updateRangeStatusHint(arrearsData.length, filtered.length, kw.length > 0, Boolean(startStr || endStr));
+        updateRangeStatusHint(arrearsData.length, filtered.length, kw.length > 0 || arrearsOverdue30Only, Boolean(startStr || endStr));
         if (searchBanner && searchBannerText) {
-          searchBanner.classList.toggle('hidden', !kw);
-          searchBanner.classList.toggle('flex', Boolean(kw));
-          if (kw) searchBannerText.textContent = `全庫搜尋「${rawKw}」：共 ${filtered.length} 筆`;
+          const showBanner = Boolean(kw || arrearsOverdue30Only);
+          searchBanner.classList.toggle('hidden', !showBanner);
+          searchBanner.classList.toggle('flex', showBanner);
+          if (arrearsOverdue30Only && !kw) {
+            searchBannerText.textContent = `⚠️ 主管篩選：超過 30 天未更新追蹤（共 ${filtered.length} 筆）`;
+          } else if (kw) {
+            searchBannerText.textContent = `全庫搜尋「${rawKw}」：共 ${filtered.length} 筆`;
+          }
         }
         renderArrearsList(filtered);
       }
@@ -2076,6 +2472,7 @@
         const imgGrid = renderAttachmentsBlock(r['圖片']);
         const colInfo = analyzeCollectionStatus(r);
         const splitText = splitBackgroundAndProgress(r);
+        const idleDays = !isResolved ? getDaysSinceLastUpdate(r) : 0;
 
         // 僅在「退費」類別顯示原支付方式，欠費／行政業務／看診未批一律不顯示付費方式
         const showPayBadge = (parsedCat.main === '退費') && payMethod && payMethod !== '免';
@@ -2096,6 +2493,9 @@
           if (!isResolved && (parsedCat.main === '欠費' || parsedCat.main === '看診未批') && colInfo.callCount === 0 && colInfo.letterCount === 0) {
             collectionBadgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold"><i class="fa-regular fa-bell mr-1"></i>尚未催款</span>`;
           }
+        }
+        if (!isResolved && idleDays >= 30) {
+          collectionBadgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-2xs" title="距離上次進度更新已超過 30 天"><i class="fa-solid fa-clock mr-1"></i>已逾 ${idleDays} 天未更新</span>`;
         }
 
         const supervisorBadgeHtml = supervisorNote ? `
@@ -2213,6 +2613,189 @@
       document.getElementById('deleteRecordModal').classList.add('hidden');
       document.getElementById('collectionModal').classList.add('hidden');
       document.getElementById('unbilledImportModal').classList.add('hidden');
+      document.getElementById('staffManagerModal').classList.add('hidden');
+    }
+
+    // ==================== 主管專用：人員帳號與單位密碼管理後台 ====================
+    async function openStaffManagerModal() {
+      if (!currentStaff.isSupervisor) return;
+      document.getElementById('newStaffIdInput').value = '';
+      document.getElementById('newStaffNameInput').value = '';
+      document.getElementById('newStaffIsSupCheckbox').checked = false;
+      document.getElementById('staffManagerModal').classList.remove('hidden');
+      await loadStaffAdminData();
+    }
+
+    function closeStaffManagerModal() {
+      document.getElementById('staffManagerModal').classList.add('hidden');
+    }
+
+    async function loadStaffAdminData() {
+      const tbody = document.getElementById('staffAdminTableBody');
+      const countBadge = document.getElementById('staffAdminCountBadge');
+      tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在讀取雲端員工名單...</td></tr>`;
+
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'getStaffAdminData'
+        });
+
+        if (json.status === 'success') {
+          document.getElementById('adminDeptPasswordInput').value = json.deptPassword || '';
+          const list = Array.isArray(json.staffList) ? json.staffList : [];
+          countBadge.textContent = `共 ${list.length} 位人員`;
+
+          if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">目前尚無人員資料</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = list.map(person => {
+            const isSelf = person.id === currentStaff.id;
+            const isActive = person.status !== '停用';
+            return `
+              <tr class="${isActive ? 'hover:bg-slate-50' : 'bg-rose-50/40 text-slate-400'}">
+                <td class="py-2.5 px-3 font-mono font-bold ${isActive ? 'text-slate-800' : 'line-through'}">${escapeHtml(person.id)}</td>
+                <td class="py-2.5 px-3 font-bold ${isActive ? 'text-slate-800' : 'line-through'}">
+                  ${escapeHtml(person.name)}
+                  ${isSelf ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px]">本人</span>' : ''}
+                </td>
+                <td class="py-2.5 px-3">
+                  ${person.isSupervisor
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold"><i class="fa-solid fa-crown text-amber-600 mr-1"></i>主管</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">一般同仁</span>'}
+                </td>
+                <td class="py-2.5 px-3">
+                  ${isActive
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">● 在職</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">● 已停用</span>'}
+                </td>
+                <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+                  ${isSelf ? '<span class="text-[11px] text-slate-400">受保護</span>' : `
+                    <button type="button" onclick="toggleStaffSupervisorAdmin(${person.rowIndex}, ${!person.isSupervisor})"
+                      class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer"
+                      title="${person.isSupervisor ? '改為一般同仁' : '升為主管權限'}">
+                      ${person.isSupervisor ? '降為一般' : '設為主管'}
+                    </button>
+                    <button type="button" onclick="toggleStaffStatusAdmin(${person.rowIndex}, '${isActive ? '停用' : '在職'}')"
+                      class="px-2 py-1 rounded-lg ${isActive ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'} border text-[11px] font-bold transition cursor-pointer">
+                      ${isActive ? '停用帳號' : '恢復在職'}
+                    </button>
+                  `}
+                </td>
+              </tr>`;
+          }).join('');
+        } else {
+          showToast(json.message || '讀取人員名單失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，無法讀取人員名單', 'error');
+      }
+    }
+
+    async function saveAdminDeptPassword() {
+      const newPassword = document.getElementById('adminDeptPasswordInput').value.trim();
+      if (newPassword.length < 4) {
+        showToast('單位指定密碼至少需 4 碼以上', 'error');
+        return;
+      }
+      const btn = document.getElementById('saveDeptPassBtn');
+      btn.disabled = true;
+      btn.textContent = '更新中...';
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveStaffAdminAction',
+          subAction: 'updateDeptPassword',
+          newPassword
+        });
+        if (json.status === 'success') {
+          showToast(json.message || '單位指定密碼已更新', 'success');
+        } else {
+          showToast(json.message || '更新密碼失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，請稍後再試', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i>更新單位密碼';
+      }
+    }
+
+    async function submitAddStaffAdmin() {
+      const staffId = document.getElementById('newStaffIdInput').value.trim();
+      const staffName = document.getElementById('newStaffNameInput').value.trim();
+      const isSupervisor = document.getElementById('newStaffIsSupCheckbox').checked;
+      if (!staffId || !staffName) {
+        showToast('請輸入員工代號與同仁姓名', 'error');
+        return;
+      }
+      const btn = document.getElementById('addStaffAdminBtn');
+      btn.disabled = true;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveStaffAdminAction',
+          subAction: 'addStaff',
+          staffId,
+          staffName,
+          isSupervisor
+        });
+        if (json.status === 'success') {
+          showToast(json.message || '已新增同仁', 'success');
+          document.getElementById('newStaffIdInput').value = '';
+          document.getElementById('newStaffNameInput').value = '';
+          document.getElementById('newStaffIsSupCheckbox').checked = false;
+          await loadStaffAdminData();
+        } else {
+          showToast(json.message || '新增失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，新增失敗', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleStaffStatusAdmin(rowIndex, nextStatus) {
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveStaffAdminAction',
+          subAction: 'toggleStatus',
+          rowIndex,
+          nextStatus
+        });
+        if (json.status === 'success') {
+          showToast(json.message || '已更新狀態', 'success');
+          await loadStaffAdminData();
+        } else {
+          showToast(json.message || '操作失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，操作失敗', 'error');
+      }
+    }
+
+    async function toggleStaffSupervisorAdmin(rowIndex, nextSupervisor) {
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveStaffAdminAction',
+          subAction: 'toggleSupervisor',
+          rowIndex,
+          nextSupervisor
+        });
+        if (json.status === 'success') {
+          showToast(json.message || '已更新權限', 'success');
+          await loadStaffAdminData();
+        } else {
+          showToast(json.message || '操作失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，操作失敗', 'error');
+      }
     }
 
     function openDeleteRecordModal(targetType, rowIndex) {
