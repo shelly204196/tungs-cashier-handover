@@ -1612,7 +1612,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">就診日期 <span class="text-rose-500">*</span></label>
-            <input type="date" id="shipArVisitDateInput"
+            <input type="date" id="shipArVisitDateInput" onchange="syncShippingBillingMonthFromVisitDate()"
               class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-sky-600 focus:outline-none">
           </div>
           <div>
@@ -5052,15 +5052,115 @@
 
       if (filterSel) {
         filterSel.innerHTML = `<option value="ALL">全部船務公司 (${shippingCompanies.length} 家)</option>` +
-          shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)})｜${formatChineseDiscount(c.discountRate)}</option>`).join('');
-        filterSel.value = prevFilter || 'ALL';
+          shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)}) | ${formatChineseDiscount(c.discountRate)}</option>`).join('');
+        if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
       }
 
       if (modalSel) {
-        modalSel.innerHTML = shippingCompanies.map(c =>
-          `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)})｜${c.discountRate === 1 ? '原價不打折' : formatChineseDiscount(c.discountRate)}</option>`
-        ).join('');
+        modalSel.innerHTML = shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)}) | ${formatChineseDiscount(c.discountRate)}</option>`).join('');
       }
+    }
+
+    function selectShipVisitType(typeChar) {
+      const valid = ['門', '急', '住'].includes(typeChar) ? typeChar : '門';
+      const hiddenEl = document.getElementById('shipArVisitTypeInput');
+      if (hiddenEl) hiddenEl.value = valid;
+
+      ['門', '急', '住'].forEach(t => {
+        const btn = document.getElementById(`shipVisitTypeBtn${t}`);
+        if (!btn) return;
+        btn.className = (t === valid)
+          ? 'py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow-2xs transition cursor-pointer'
+          : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+    }
+
+    function recalcShippingPreview() {
+      const compName = document.getElementById('shipArCompanySelect')?.value || '';
+      const compMeta = shippingCompanies.find(c => c.shortName === compName);
+      const rate = compMeta ? Number(compMeta.discountRate) : 0.8;
+
+      const hintEl = document.getElementById('shipArCompanyCodeHint');
+      if (hintEl) {
+        hintEl.textContent = compMeta
+          ? `${compMeta.fullName || compMeta.shortName}（${compMeta.payType}）｜機關代碼：${compMeta.agencyCode || '無'}｜適用折數：${formatChineseDiscount(rate)}`
+          : '';
+      }
+
+      const receiptAmt = Math.max(0, Number(document.getElementById('shipArReceiptAmt')?.value) || 0);
+      const nonAdjAmt = Math.min(receiptAmt, Math.max(0, Number(document.getElementById('shipArNonAdjAmt')?.value) || 0));
+      const adjAmt = Math.max(0, receiptAmt - nonAdjAmt);
+      const receivableAmt = Math.round(adjAmt * rate + nonAdjAmt);
+
+      const formulaEl = document.getElementById('shipArFormulaPreview');
+      const recEl = document.getElementById('shipArReceivablePreview');
+      if (formulaEl) formulaEl.textContent = `應調整(A) $${adjAmt.toLocaleString()} × ${rate} + 無調整(B) $${nonAdjAmt.toLocaleString()}`;
+      if (recEl) recEl.textContent = `$${receivableAmt.toLocaleString()}`;
+    }
+
+    async function submitShippingArRecord() {
+      const rowIndex = Number(document.getElementById('shipArRowIndex').value) || 0;
+      const billingMonth = document.getElementById('shipArMonthInput').value.trim();
+      const companyName = document.getElementById('shipArCompanySelect').value.trim();
+      const patientId = document.getElementById('shipArPatientId').value.trim();
+      const patientName = document.getElementById('shipArPatientName').value.trim();
+      const visitDate = document.getElementById('shipArVisitDateInput').value.trim();
+      const visitType = document.getElementById('shipArVisitTypeInput').value.trim() || '門';
+      const receiptAmount = Math.max(0, Number(document.getElementById('shipArReceiptAmt').value) || 0);
+      const nonAdjustableAmount = Math.max(0, Number(document.getElementById('shipArNonAdjAmt').value) || 0);
+      const note = document.getElementById('shipArNote').value.trim();
+
+      if (!billingMonth || !companyName || !patientId || !visitDate) {
+        showToast('請完整填寫帳務月份、船務公司、病歷號與就診日期', 'error');
+        return;
+      }
+
+      const mdParts = visitDate.split('-');
+      const visitLabel = mdParts.length === 3 ? `${mdParts[1]}/${mdParts[2]}${visitType}` : `${visitDate}${visitType}`;
+      const compMeta = shippingCompanies.find(c => c.shortName === companyName);
+      const discountRate = compMeta ? Number(compMeta.discountRate) : 1;
+
+      const btn = document.getElementById('shipArSubmitBtn');
+      btn.disabled = true;
+      try {
+        const json = await postToGas({
+          sessionToken: currentSessionToken,
+          action: 'saveShippingArRecord',
+          rowIndex,
+          billingMonth,
+          companyName,
+          patientId,
+          patientName,
+          visitLabel,
+          receiptAmount,
+          nonAdjustableAmount,
+          discountRate,
+          note
+        });
+        if (json.status === 'success') {
+          closeShippingModals();
+          showToast(json.message || '已儲存船務應收帳務', 'success');
+          await fetchShippingArData();
+        } else {
+          showToast(json.message || '儲存失敗', 'error');
+        }
+      } catch (err) {
+        showToast('連線異常，儲存失敗', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function normalizeBillingMonthStr(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const ym = str.match(/^(\d{4})[\/\-](\d{1,2})/);
+      if (ym) return `${ym[1]}-${ym[2].padStart(2, '0')}`;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return str;
     }
 
     function renderShippingArView() {
@@ -5069,7 +5169,8 @@
       const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
       const filtered = shippingArRecords.filter(r => {
-        if (monthFilter && r.billingMonth !== monthFilter) return false;
+        const recMonth = normalizeBillingMonthStr(r.billingMonth);
+        if (monthFilter && recMonth !== monthFilter) return false;
         if (compFilter !== 'ALL' && r.companyName !== compFilter) return false;
         if (kw) {
           const txt = `${r.companyName} ${r.patientId} ${r.patientName} ${r.visitLabel} ${r.note}`.toLowerCase();
@@ -5154,11 +5255,12 @@
 
     function openShippingArModal(rowIndex = 0) {
       const existing = rowIndex ? shippingArRecords.find(r => r.rowIndex === rowIndex) : null;
+      const activeFilterMonth = document.getElementById('shipMonthFilter')?.value || getTodayISO().slice(0, 7);
       document.getElementById('shipArRowIndex').value = existing ? existing.rowIndex : '';
       document.getElementById('shipArModalTitle').innerHTML = existing
         ? '<i class="fa-solid fa-pen-to-square"></i><span>編輯船務應收帳務</span>'
         : '<i class="fa-solid fa-ship"></i><span>新增船務應收帳務</span>';
-      document.getElementById('shipArMonthInput').value = existing ? existing.billingMonth : (document.getElementById('shipMonthFilter')?.value || getTodayISO().slice(0, 7));
+      document.getElementById('shipArMonthInput').value = existing ? existing.billingMonth : activeFilterMonth;
       if (existing) {
         document.getElementById('shipArCompanySelect').value = existing.companyName;
       } else {
@@ -5167,18 +5269,20 @@
       }
       document.getElementById('shipArPatientId').value = existing ? existing.patientId : '';
       document.getElementById('shipArPatientName').value = existing ? existing.patientName : '';
-      let parsedVisitDate = getTodayISO();
+      const todayIso = getTodayISO();
+      let parsedVisitDate = activeFilterMonth === todayIso.slice(0, 7) ? todayIso : `${activeFilterMonth}-01`;
       let parsedVisitType = '門';
       if (existing && existing.visitLabel) {
         const m = String(existing.visitLabel).trim().match(/^(\d{1,2})[\/\-]?(\d{1,2})\s*(門|急|住)?$/);
         if (m) {
-          const baseYm = existing.billingMonth || getTodayISO().slice(0, 7);
+          const baseYm = existing.billingMonth || activeFilterMonth;
           const yr = baseYm.slice(0, 4);
           parsedVisitDate = `${yr}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
           if (m[3]) parsedVisitType = m[3];
         }
       }
       document.getElementById('shipArVisitDateInput').value = parsedVisitDate;
+      if (!existing) syncShippingBillingMonthFromVisitDate();
       selectShipVisitType(parsedVisitType);
       document.getElementById('shipArReceiptAmt').value = existing ? existing.receiptAmount : '';
       document.getElementById('shipArNonAdjAmt').value = existing ? existing.nonAdjustableAmount : 0;
@@ -5187,91 +5291,11 @@
       document.getElementById('shippingArModal').classList.remove('hidden');
     }
 
-    function selectShipVisitType(typeChar) {
-      const valid = ['門', '急', '住'].includes(typeChar) ? typeChar : '門';
-      const hiddenEl = document.getElementById('shipArVisitTypeInput');
-      if (hiddenEl) hiddenEl.value = valid;
-      ['門', '急', '住'].forEach(t => {
-        const btn = document.getElementById(`shipVisitTypeBtn${t}`);
-        if (!btn) return;
-        btn.className = (t === valid)
-          ? 'py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow-2xs transition cursor-pointer'
-          : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      });
-    }
-
-    function recalcShippingPreview() {
-      const compName = document.getElementById('shipArCompanySelect')?.value || '';
-      const comp = shippingCompanies.find(c => c.shortName === compName);
-      const rate = comp ? comp.discountRate : 0.8;
-      const hintEl = document.getElementById('shipArCompanyCodeHint');
-      if (hintEl) {
-        hintEl.textContent = comp
-          ? `${comp.fullName}（${comp.payType}）｜機關代碼：${comp.agencyCode || '無'}｜適用折數：${comp.discountRate === 1 ? '原金額不打折' : formatChineseDiscount(rate)}`
-          : '';
-      }
-
-      const dAmt = Math.max(0, Number(document.getElementById('shipArReceiptAmt')?.value) || 0);
-      const bAmt = Math.min(dAmt, Math.max(0, Number(document.getElementById('shipArNonAdjAmt')?.value) || 0));
-      const aAmt = Math.max(0, dAmt - bAmt);
-      const cAmt = Math.round(aAmt * rate + bAmt);
-
-      document.getElementById('shipArFormulaPreview').textContent = `應調整(A) $${aAmt.toLocaleString()} × ${rate} + 無調整(B) $${bAmt.toLocaleString()}`;
-      document.getElementById('shipArReceivablePreview').textContent = `$${cAmt.toLocaleString()}`;
-    }
-
-    async function submitShippingArRecord() {
-      const rowIndex = Number(document.getElementById('shipArRowIndex').value) || 0;
-      const billingMonth = document.getElementById('shipArMonthInput').value;
-      const companyName = document.getElementById('shipArCompanySelect').value;
-      const patientId = document.getElementById('shipArPatientId').value.trim();
-      const patientName = document.getElementById('shipArPatientName').value.trim();
-      const visitDateRaw = document.getElementById('shipArVisitDateInput').value;
-      const visitTypeRaw = document.getElementById('shipArVisitTypeInput').value || '門';
-      let visitLabel = visitTypeRaw;
-      if (visitDateRaw && visitDateRaw.includes('-')) {
-        const parts = visitDateRaw.split('-');
-        visitLabel = `${parts[1]}/${parts[2]}${visitTypeRaw}`;
-      }
-      const receiptAmount = Number(document.getElementById('shipArReceiptAmt').value);
-      const nonAdjustableAmount = Number(document.getElementById('shipArNonAdjAmt').value) || 0;
-      const note = document.getElementById('shipArNote').value.trim();
-      const comp = shippingCompanies.find(c => c.shortName === companyName);
-      const discountRate = comp ? comp.discountRate : 0.8;
-
-      if (!billingMonth || !companyName || !patientId || isNaN(receiptAmount)) {
-        showToast('請填寫帳務月份、船務公司、病歷號與收據金額', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('shipArSubmitBtn');
-      btn.disabled = true;
-      try {
-        const json = await postToGas({
-          sessionToken: currentSessionToken,
-          action: 'saveShippingArRecord',
-          rowIndex,
-          billingMonth,
-          companyName,
-          patientId,
-          patientName,
-          visitLabel,
-          receiptAmount,
-          nonAdjustableAmount,
-          discountRate,
-          note
-        });
-        if (json.status === 'success') {
-          closeShippingModals();
-          showToast(json.message || '已儲存船務應收帳務', 'success');
-          await fetchShippingArData();
-        } else {
-          showToast(json.message || '儲存失敗', 'error');
-        }
-      } catch (err) {
-        showToast('連線異常，儲存失敗', 'error');
-      } finally {
-        btn.disabled = false;
+    function syncShippingBillingMonthFromVisitDate() {
+      const visitDateVal = document.getElementById('shipArVisitDateInput')?.value || '';
+      const monthInput = document.getElementById('shipArMonthInput');
+      if (visitDateVal && visitDateVal.length >= 7 && monthInput) {
+        monthInput.value = visitDateVal.slice(0, 7);
       }
     }
 
@@ -5374,7 +5398,7 @@
         return;
       }
       const monthFilter = document.getElementById('shipMonthFilter')?.value || getTodayISO().slice(0, 7);
-      const list = shippingArRecords.filter(r => !monthFilter || r.billingMonth === monthFilter);
+      const list = shippingArRecords.filter(r => !monthFilter || normalizeBillingMonthStr(r.billingMonth) === monthFilter);
       if (list.length === 0) {
         showToast('目前選擇的月份尚無船務應收資料可匯出', 'error');
         return;
