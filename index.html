@@ -1596,7 +1596,7 @@
 
         <div id="shipArCompanyCodeHint" class="text-xs font-bold text-sky-900 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl"></div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">病歷號 <span class="text-rose-500">*</span></label>
             <input type="text" id="shipArPatientId" placeholder="如 5359613"
@@ -1607,10 +1607,25 @@
             <input type="text" id="shipArPatientName" placeholder="選填"
               class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-sky-600 focus:outline-none">
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">門/急/住日期別 <span class="text-rose-500">*</span></label>
-            <input type="text" id="shipArVisitLabel" placeholder="如 11/03門"
+            <label class="block text-xs font-bold text-slate-700 mb-1">就診日期 <span class="text-rose-500">*</span></label>
+            <input type="date" id="shipArVisitDateInput"
               class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-sky-600 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">門 / 急 / 住別 <span class="text-rose-500">*</span></label>
+            <input type="hidden" id="shipArVisitTypeInput" value="門">
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button type="button" id="shipVisitTypeBtn門" onclick="selectShipVisitType('門')"
+                class="py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow-2xs transition cursor-pointer">門診 (門)</button>
+              <button type="button" id="shipVisitTypeBtn急" onclick="selectShipVisitType('急')"
+                class="py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">急診 (急)</button>
+              <button type="button" id="shipVisitTypeBtn住" onclick="selectShipVisitType('住')"
+                class="py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">住院 (住)</button>
+            </div>
           </div>
         </div>
 
@@ -5152,12 +5167,37 @@
       }
       document.getElementById('shipArPatientId').value = existing ? existing.patientId : '';
       document.getElementById('shipArPatientName').value = existing ? existing.patientName : '';
-      document.getElementById('shipArVisitLabel').value = existing ? existing.visitLabel : '';
+      let parsedVisitDate = getTodayISO();
+      let parsedVisitType = '門';
+      if (existing && existing.visitLabel) {
+        const m = String(existing.visitLabel).trim().match(/^(\d{1,2})[\/\-]?(\d{1,2})\s*(門|急|住)?$/);
+        if (m) {
+          const baseYm = existing.billingMonth || getTodayISO().slice(0, 7);
+          const yr = baseYm.slice(0, 4);
+          parsedVisitDate = `${yr}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+          if (m[3]) parsedVisitType = m[3];
+        }
+      }
+      document.getElementById('shipArVisitDateInput').value = parsedVisitDate;
+      selectShipVisitType(parsedVisitType);
       document.getElementById('shipArReceiptAmt').value = existing ? existing.receiptAmount : '';
       document.getElementById('shipArNonAdjAmt').value = existing ? existing.nonAdjustableAmount : 0;
       document.getElementById('shipArNote').value = existing ? existing.note : '';
       recalcShippingPreview();
       document.getElementById('shippingArModal').classList.remove('hidden');
+    }
+
+    function selectShipVisitType(typeChar) {
+      const valid = ['門', '急', '住'].includes(typeChar) ? typeChar : '門';
+      const hiddenEl = document.getElementById('shipArVisitTypeInput');
+      if (hiddenEl) hiddenEl.value = valid;
+      ['門', '急', '住'].forEach(t => {
+        const btn = document.getElementById(`shipVisitTypeBtn${t}`);
+        if (!btn) return;
+        btn.className = (t === valid)
+          ? 'py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow-2xs transition cursor-pointer'
+          : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
     }
 
     function recalcShippingPreview() {
@@ -5186,7 +5226,13 @@
       const companyName = document.getElementById('shipArCompanySelect').value;
       const patientId = document.getElementById('shipArPatientId').value.trim();
       const patientName = document.getElementById('shipArPatientName').value.trim();
-      const visitLabel = document.getElementById('shipArVisitLabel').value.trim();
+      const visitDateRaw = document.getElementById('shipArVisitDateInput').value;
+      const visitTypeRaw = document.getElementById('shipArVisitTypeInput').value || '門';
+      let visitLabel = visitTypeRaw;
+      if (visitDateRaw && visitDateRaw.includes('-')) {
+        const parts = visitDateRaw.split('-');
+        visitLabel = `${parts[1]}/${parts[2]}${visitTypeRaw}`;
+      }
       const receiptAmount = Number(document.getElementById('shipArReceiptAmt').value);
       const nonAdjustableAmount = Number(document.getElementById('shipArNonAdjAmt').value) || 0;
       const note = document.getElementById('shipArNote').value.trim();
