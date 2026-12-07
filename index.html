@@ -1631,14 +1631,16 @@
 
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">收據總金額 (D) <span class="text-rose-500">*</span></label>
-            <input type="number" id="shipArReceiptAmt" min="0" step="1" oninput="recalcShippingPreview()" placeholder="0"
+            <label class="block text-xs font-bold text-slate-700 mb-1">收據總金額 (D) <span class="text-rose-500">*</span> <span class="text-[11px] font-normal text-sky-700">(可打算式如 150+22)</span></label>
+            <input type="text" id="shipArReceiptAmt" inputmode="decimal" oninput="recalcShippingPreview()" onblur="finalizeShippingAmountExpr('shipArReceiptAmt')" onkeydown="if(event.key==='Enter'){event.preventDefault();finalizeShippingAmountExpr('shipArReceiptAmt');}" placeholder="0 或 =150+22"
               class="w-full px-3 py-2 border border-slate-300 bg-white rounded-xl text-base font-extrabold text-slate-800 focus:ring-2 focus:ring-sky-600 focus:outline-none">
+            <div id="shipArReceiptExprHint" class="hidden text-[11px] font-mono font-bold text-sky-700 mt-1"></div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-amber-800 mb-1">無調整金額 (B)（純自費不打折）</label>
-            <input type="number" id="shipArNonAdjAmt" min="0" step="1" value="0" oninput="recalcShippingPreview()" placeholder="0"
+            <label class="block text-xs font-bold text-amber-800 mb-1">無調整金額 (B) <span class="text-[11px] font-normal text-amber-700">(純自費，可打 425+1000)</span></label>
+            <input type="text" id="shipArNonAdjAmt" inputmode="decimal" value="0" oninput="recalcShippingPreview()" onblur="finalizeShippingAmountExpr('shipArNonAdjAmt')" onkeydown="if(event.key==='Enter'){event.preventDefault();finalizeShippingAmountExpr('shipArNonAdjAmt');}" placeholder="0 或 =425+1000"
               class="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-xl text-base font-extrabold text-amber-900 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <div id="shipArNonAdjExprHint" class="hidden text-[11px] font-mono font-bold text-amber-800 mt-1"></div>
           </div>
         </div>
 
@@ -5013,24 +5015,25 @@
           it.stock,
           it.safetyStock,
           it.stock <= it.safetyStock ? '需叫貨補貨' : '充足',
-          it.ownerNote,
-          it.updatedAt
+          it.ownerNote || '',
+          it.updatedAt || ''
         ]);
       });
-      downloadCSVFile(`批價課_新版領料系統庫存盤點表_${today}.csv`, rows);
-      showToast('已匯出新版領料系統庫存盤點 CSV 報表', 'success');
+      downloadCSVFile(`批價課_庫存盤點統計_${today}.csv`, rows);
+      showToast(`已匯出庫存盤點統計（共 ${inventoryItems.length} 項）`, 'success');
     }
 
-    // ==================== 每月應收帳務（船務折讓請款） ====================
+    // ==================== 每月應收帳務（船務/特約折讓請款） ====================
     function formatChineseDiscount(rate) {
-      const r = Number(rate) || 1;
-      if (r >= 1) return '原價';
+      const r = Number(rate);
+      if (isNaN(r) || r >= 1) return '原價';
       const pct = Math.round(r * 100);
-      return (pct % 10 === 0 ? (pct / 10) : pct) + '折';
+      if (pct % 10 === 0) return `${pct / 10}折`;
+      return `${pct}折`;
     }
 
     async function fetchShippingArData() {
-      if ((!currentStaff.isSupervisor && !currentStaff.canShipping) || !currentSessionToken) return;
+      if ((!currentStaff.canShipping && !currentStaff.isSupervisor) || !currentSessionToken) return;
       try {
         const json = await postToGas({
           sessionToken: currentSessionToken,
@@ -5040,7 +5043,7 @@
           shippingCompanies = Array.isArray(json.companies) ? json.companies : [];
           shippingArRecords = Array.isArray(json.records) ? json.records : [];
           populateShippingCompanyDropdowns();
-          renderShippingArView();
+          if (activeTab === 'shipping') renderShippingArView();
         }
       } catch (err) {}
     }
@@ -5048,31 +5051,69 @@
     function populateShippingCompanyDropdowns() {
       const filterSel = document.getElementById('shipCompanyFilter');
       const modalSel = document.getElementById('shipArCompanySelect');
-      const prevFilter = filterSel ? filterSel.value : 'ALL';
-
       if (filterSel) {
+        const prev = filterSel.value || 'ALL';
         filterSel.innerHTML = `<option value="ALL">全部船務公司 (${shippingCompanies.length} 家)</option>` +
-          shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)}) | ${formatChineseDiscount(c.discountRate)}</option>`).join('');
-        if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+          shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)})｜${formatChineseDiscount(c.discountRate)}</option>`).join('');
+        if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
       }
-
       if (modalSel) {
-        modalSel.innerHTML = shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)}) | ${formatChineseDiscount(c.discountRate)}</option>`).join('');
+        const prevModal = modalSel.value;
+        modalSel.innerHTML = shippingCompanies.map(c => `<option value="${escapeHtml(c.shortName)}">${escapeHtml(c.shortName)} (${escapeHtml(c.payType)})｜${formatChineseDiscount(c.discountRate)}</option>`).join('');
+        if (prevModal && [...modalSel.options].some(o => o.value === prevModal)) modalSel.value = prevModal;
       }
     }
 
-    function selectShipVisitType(typeChar) {
-      const valid = ['門', '急', '住'].includes(typeChar) ? typeChar : '門';
-      const hiddenEl = document.getElementById('shipArVisitTypeInput');
-      if (hiddenEl) hiddenEl.value = valid;
-
+    function selectShipVisitType(vType) {
+      const hiddenInput = document.getElementById('shipArVisitTypeInput');
+      if (hiddenInput) hiddenInput.value = vType;
       ['門', '急', '住'].forEach(t => {
         const btn = document.getElementById(`shipVisitTypeBtn${t}`);
         if (!btn) return;
-        btn.className = (t === valid)
+        btn.className = (t === vType)
           ? 'py-1.5 rounded-lg text-xs font-extrabold bg-sky-700 text-white shadow-2xs transition cursor-pointer'
           : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
       });
+    }
+
+    function evalExcelSumExpression(rawVal) {
+      let expr = String(rawVal ?? '').trim()
+        .replace(/＝/g, '=')
+        .replace(/＋/g, '+')
+        .replace(/－/g, '-')
+        .replace(/＊/g, '*')
+        .replace(/／/g, '/')
+        .replace(/,/g, '')
+        .replace(/^=+/, '')
+        .trim();
+      if (!expr) return { value: 0, isFormula: false };
+      if (/^[0-9.]+$/.test(expr)) {
+        return { value: Math.max(0, Number(expr) || 0), isFormula: false };
+      }
+      if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
+        const nums = expr.match(/\d+(?:\.\d+)?/g);
+        const fallbackSum = nums ? nums.reduce((acc, n) => acc + Number(n), 0) : 0;
+        return { value: Math.max(0, Math.round(fallbackSum)), isFormula: true };
+      }
+      try {
+        const sanitized = expr.replace(/[+\-*/.\s]+$/, '');
+        if (!sanitized) return { value: 0, isFormula: true };
+        const result = Function('"use strict"; return (' + sanitized + ')')();
+        const num = (typeof result === 'number' && isFinite(result)) ? result : 0;
+        return { value: Math.max(0, Math.round(num)), isFormula: true };
+      } catch (e) {
+        const nums = expr.match(/\d+(?:\.\d+)?/g);
+        const fallbackSum = nums ? nums.reduce((acc, n) => acc + Number(n), 0) : 0;
+        return { value: Math.max(0, Math.round(fallbackSum)), isFormula: true };
+      }
+    }
+
+    function finalizeShippingAmountExpr(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const parsed = evalExcelSumExpression(el.value);
+      el.value = parsed.value;
+      recalcShippingPreview();
     }
 
     function recalcShippingPreview() {
@@ -5087,8 +5128,30 @@
           : '';
       }
 
-      const receiptAmt = Math.max(0, Number(document.getElementById('shipArReceiptAmt')?.value) || 0);
-      const nonAdjAmt = Math.min(receiptAmt, Math.max(0, Number(document.getElementById('shipArNonAdjAmt')?.value) || 0));
+      const receiptParsed = evalExcelSumExpression(document.getElementById('shipArReceiptAmt')?.value);
+      const nonAdjParsed = evalExcelSumExpression(document.getElementById('shipArNonAdjAmt')?.value);
+
+      const receiptHint = document.getElementById('shipArReceiptExprHint');
+      if (receiptHint) {
+        if (receiptParsed.isFormula) {
+          receiptHint.classList.remove('hidden');
+          receiptHint.textContent = `= $${receiptParsed.value.toLocaleString()}`;
+        } else {
+          receiptHint.classList.add('hidden');
+        }
+      }
+      const nonAdjHint = document.getElementById('shipArNonAdjExprHint');
+      if (nonAdjHint) {
+        if (nonAdjParsed.isFormula) {
+          nonAdjHint.classList.remove('hidden');
+          nonAdjHint.textContent = `= $${nonAdjParsed.value.toLocaleString()}`;
+        } else {
+          nonAdjHint.classList.add('hidden');
+        }
+      }
+
+      const receiptAmt = receiptParsed.value;
+      const nonAdjAmt = Math.min(receiptAmt, nonAdjParsed.value);
       const adjAmt = Math.max(0, receiptAmt - nonAdjAmt);
       const receivableAmt = Math.round(adjAmt * rate + nonAdjAmt);
 
@@ -5106,8 +5169,8 @@
       const patientName = document.getElementById('shipArPatientName').value.trim();
       const visitDate = document.getElementById('shipArVisitDateInput').value.trim();
       const visitType = document.getElementById('shipArVisitTypeInput').value.trim() || '門';
-      const receiptAmount = Math.max(0, Number(document.getElementById('shipArReceiptAmt').value) || 0);
-      const nonAdjustableAmount = Math.max(0, Number(document.getElementById('shipArNonAdjAmt').value) || 0);
+      const receiptAmount = evalExcelSumExpression(document.getElementById('shipArReceiptAmt').value).value;
+      const nonAdjustableAmount = evalExcelSumExpression(document.getElementById('shipArNonAdjAmt').value).value;
       const note = document.getElementById('shipArNote').value.trim();
 
       if (!billingMonth || !companyName || !patientId || !visitDate) {
