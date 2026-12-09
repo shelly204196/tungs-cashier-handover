@@ -290,7 +290,7 @@
 
           <button id="importUnbilledBtn" onclick="openUnbilledImportModal()"
             class="hidden w-10 h-10 bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white rounded-xl text-base font-bold shadow-sm inline-flex items-center justify-center shrink-0 transition cursor-pointer"
-            title="匯入看診未批報表（Excel / rgnotoc）" aria-label="匯入看診未批報表">
+            title="匯入看診未批或一般欠款報表（Excel / rgnotoc）" aria-label="匯入看診未批或一般欠款報表">
             <i class="fa-solid fa-file-arrow-up"></i>
           </button>
 
@@ -1034,30 +1034,49 @@
     </div>
   </div>
 
-  <!-- ==================== 5.8 匯入看診未批報表 Modal ==================== -->
-  <div id="unbilledImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-6 py-4 bg-orange-600 text-white flex justify-between items-center">
-        <h3 class="font-bold text-base flex items-center gap-2">
+  <!-- ==================== 5.8 匯入看診未批 / 一般欠款雙模式報表 Modal ==================== -->
+  <div id="unbilledImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col max-h-[94vh]">
+      <div id="importModalHeader" class="px-6 py-4 bg-orange-600 text-white flex justify-between items-center transition-colors">
+        <h3 id="importModalHeaderTitle" class="font-bold text-base flex items-center gap-2">
           <i class="fa-solid fa-file-import"></i>
           <span>匯入「看診未批名單」（支援主管整理 Excel 刪除線自動過濾 / rgnotoc 報表）</span>
         </h3>
-        <button onclick="closeModals()" class="text-orange-100 hover:text-white p-1 cursor-pointer">
+        <button onclick="closeModals()" class="text-white/80 hover:text-white p-1 cursor-pointer">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-4 overflow-y-auto flex-1">
-        <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-3">
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+        <!-- 雙模式分類切換按鈕列 -->
+        <div class="bg-slate-100 p-1.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+            <button type="button" id="modeBtnUnbilled" onclick="setImportModalMode('unbilled')"
+              class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-600 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-file-medical"></i>
+              <span>看診未批名單</span>
+            </button>
+            <button type="button" id="modeBtnArrears" onclick="setImportModalMode('arrears')"
+              class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-hand-holding-dollar text-rose-600"></i>
+              <span>一般欠款 / 歷史舊檔（如 114 年度）</span>
+            </button>
+          </div>
+          <span id="modeHintBadge" class="text-[11px] font-bold text-orange-800 bg-orange-100 px-3 py-1 rounded-full">
+            歸檔去向：《看診未批追蹤表》
+          </span>
+        </div>
+
+        <div id="importStep1Box" class="bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-3 transition-colors">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-bold text-orange-950">步驟 1：選取主管篩選後的 Excel（.xlsx / .xls / .csv）或原始報表（.rpt / .txt）</div>
-              <div class="text-[11px] text-orange-800 mt-0.5 leading-relaxed">
+              <div id="importStep1Title" class="text-xs font-bold text-orange-950">步驟 1：選取主管篩選後的 Excel（.xlsx / .xls / .csv）或原始報表（.rpt / .txt）</div>
+              <div id="importStep1Desc" class="text-[11px] text-orange-800 mt-0.5 leading-relaxed">
                 • <b>主管整理 Excel</b>：自動辨識儲存格「刪除線」與「※已繳」並排除，只勾選仍未繳費案件；自動繼承日期並合併跨列備註<br>
                 • <b>原始報表 (.rpt)</b>：預設全部不勾選，方便您依病歷號快速勾選催帳後仍未來繳費的少數幾筆
               </div>
             </div>
-            <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer shrink-0 transition">
+            <label id="importFileBtnLabel" class="inline-flex items-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer shrink-0 transition">
               <i class="fa-solid fa-folder-open"></i>
               <span>選擇 Excel 或報表檔</span>
               <input type="file" id="unbilledFileInput" accept=".xlsx,.xls,.csv,.rpt,.txt,.prn,.lst" onchange="handleUnbilledFileSelect(event)" class="hidden">
@@ -1078,7 +1097,7 @@
           </div>
         </div>
 
-        <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <details id="unbilledPasteDetails" class="bg-slate-50 border border-slate-200 rounded-xl p-3">
           <summary class="text-xs font-bold text-slate-600 cursor-pointer select-none">
             <i class="fa-solid fa-paste text-orange-600 mr-1"></i>或者：直接貼上純文字報表內容進行解析
           </summary>
@@ -1105,7 +1124,7 @@
 
             <div class="flex flex-wrap items-center gap-3">
               <label id="hideStrikethroughWrapper" class="hidden inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="hideStrikethroughToggle" checked onchange="renderUnbilledPreviewTable()" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer">
+                <input type="checkbox" id="hideStrikethroughToggle" onchange="renderUnbilledPreviewTable()" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer">
                 <span>隱藏已劃刪除線 / 已繳列</span>
               </label>
 
@@ -1119,19 +1138,19 @@
             </div>
           </div>
 
-          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-80">
+          <div class="border border-slate-200 rounded-xl overflow-auto max-h-[44vh]">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-800 text-white sticky top-0">
+              <thead class="bg-slate-800 text-white sticky top-0 z-10">
                 <tr>
-                  <th class="py-2 px-3 w-10">選取</th>
-                  <th class="py-2 px-3">就診日期</th>
-                  <th class="py-2 px-3">病歷號</th>
-                  <th class="py-2 px-3">病人姓名</th>
-                  <th class="py-2 px-3">科別/診間</th>
-                  <th class="py-2 px-3">判定子類別</th>
-                  <th class="py-2 px-3 text-right">應收金額</th>
-                  <th class="py-2 px-3">催帳進度與說明</th>
-                  <th class="py-2 px-3">狀態</th>
+                  <th class="py-2.5 px-2.5 w-10 whitespace-nowrap">選取</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap">就診/交班日期</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap">病歷號</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap">病人姓名</th>
+                  <th class="py-2.5 px-2.5 whitespace-nowrap">判定類別</th>
+                  <th class="py-2.5 px-2.5 text-right whitespace-nowrap">尚欠/應收</th>
+                  <th class="py-2.5 px-3 min-w-[220px]">背景說明（欠款原因）</th>
+                  <th class="py-2.5 px-3 min-w-[220px]">進度追蹤（追蹤狀況）</th>
+                  <th class="py-2.5 px-2.5 text-center whitespace-nowrap">狀態</th>
                 </tr>
               </thead>
               <tbody id="unbilledPreviewBody" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -1141,7 +1160,7 @@
       </div>
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-2">
-        <span class="text-[11px] text-slate-500">
+        <span id="importFooterHint" class="text-[11px] text-slate-500">
           <i class="fa-solid fa-cloud-arrow-up text-orange-600 mr-1"></i>原始檔案將自動備份至雲端硬碟「批價課交班_看診未批每日報表」
         </span>
         <div class="flex items-center gap-2">
@@ -1769,6 +1788,7 @@
     let currentExcelWorkbook = null;
     let currentExcelStrikeMap = {};
     let currentImportSourceType = 'rpt';
+    let currentImportModalMode = 'unbilled';
 
     const SUBCATEGORY_STORAGE_KEY = 'tungs_cashier_subcategories_v3';
     const DEFAULT_SUBCATEGORIES = {
@@ -3960,8 +3980,8 @@
       showToast('已恢復預設選項清單', 'info');
     }
 
-    // ==================== 看診未批報表匯入（Excel / rgnotoc） ====================
-    function openUnbilledImportModal() {
+    // ==================== 看診未批 / 一般欠款雙模式報表匯入（Excel / rgnotoc） ====================
+    function openUnbilledImportModal(defaultMode = 'unbilled') {
       parsedUnbilledRecords = [];
       uploadedReportFilePayload = null;
       currentExcelWorkbook = null;
@@ -3970,7 +3990,92 @@
       document.getElementById('unbilledFileMetaRow').classList.add('hidden');
       document.getElementById('unbilledPreviewSection').classList.add('hidden');
       document.getElementById('unbilledSubmitBtn').disabled = true;
+      setImportModalMode(defaultMode);
       document.getElementById('unbilledImportModal').classList.remove('hidden');
+    }
+
+    function setImportModalMode(mode) {
+      currentImportModalMode = mode;
+      const isArrears = (mode === 'arrears');
+
+      const header = document.getElementById('importModalHeader');
+      const title = document.getElementById('importModalHeaderTitle');
+      const btnUnbilled = document.getElementById('modeBtnUnbilled');
+      const btnArrears = document.getElementById('modeBtnArrears');
+      const hintBadge = document.getElementById('modeHintBadge');
+      const step1Box = document.getElementById('importStep1Box');
+      const step1Title = document.getElementById('importStep1Title');
+      const step1Desc = document.getElementById('importStep1Desc');
+      const fileBtn = document.getElementById('importFileBtnLabel');
+      const footerHint = document.getElementById('importFooterHint');
+      const submitBtn = document.getElementById('unbilledSubmitBtn');
+      const pasteDetails = document.getElementById('unbilledPasteDetails');
+
+      if (isArrears) {
+        header.className = 'px-6 py-4 bg-rose-600 text-white flex justify-between items-center transition-colors';
+        title.innerHTML = '<i class="fa-solid fa-file-import"></i><span>匯入「一般欠款 / 歷史舊檔」（支援 114 年度欠款異常名單、民國年自動轉西元）</span>';
+        btnUnbilled.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btnArrears.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+        hintBadge.className = 'text-[11px] font-extrabold text-rose-800 bg-rose-100 px-3 py-1 rounded-full';
+        hintBadge.textContent = '歸檔去向：依年份自動歸入《費用追蹤（欠費）》分表';
+        step1Box.className = 'bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-3 transition-colors';
+        step1Title.className = 'text-xs font-bold text-rose-950';
+        step1Title.textContent = '步驟 1：選取一般欠款或 114 年度歷史舊檔 Excel（.xlsx / .xls / .csv）';
+        step1Desc.className = 'text-[11px] text-rose-800 mt-0.5 leading-relaxed';
+        step1Desc.innerHTML = '• <b>日期與合併格自動處理</b>：支援「114年1月1日 / 114/01/01」自動轉為標準西元 2025-01-01，同病人上下合併列（如 6/20 與 6/21）完整保留不遺漏<br>• <b>自動拆分欄位與刪除線過濾</b>：自動辨識「尚欠金額」、拆離「欠款原因說明」與「追蹤狀況」，並過濾已劃刪除線／已繳費完成列';
+        fileBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer shrink-0 transition';
+        footerHint.innerHTML = '<i class="fa-solid fa-folder-tree text-rose-600 mr-1"></i>資料將依就診年份自動歸檔至對應年度《費用追蹤》分頁（不混入看診未批）';
+        submitBtn.className = 'px-5 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-2 cursor-pointer';
+        if (pasteDetails) pasteDetails.classList.add('hidden');
+      } else {
+        header.className = 'px-6 py-4 bg-orange-600 text-white flex justify-between items-center transition-colors';
+        title.innerHTML = '<i class="fa-solid fa-file-import"></i><span>匯入「看診未批名單」（支援主管整理 Excel 刪除線自動過濾 / rgnotoc 報表）</span>';
+        btnUnbilled.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-orange-600 text-white shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+        btnArrears.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition cursor-pointer';
+        hintBadge.className = 'text-[11px] font-bold text-orange-800 bg-orange-100 px-3 py-1 rounded-full';
+        hintBadge.textContent = '歸檔去向：《看診未批追蹤表》';
+        step1Box.className = 'bg-orange-50/70 border border-orange-200 rounded-xl p-4 space-y-3 transition-colors';
+        step1Title.className = 'text-xs font-bold text-orange-950';
+        step1Title.textContent = '步驟 1：選取主管篩選後的 Excel（.xlsx / .xls / .csv）或原始報表（.rpt / .txt）';
+        step1Desc.className = 'text-[11px] text-orange-800 mt-0.5 leading-relaxed';
+        step1Desc.innerHTML = '• <b>主管整理 Excel</b>：自動辨識儲存格「刪除線」與「※已繳」並排除，只勾選仍未繳費案件；自動繼承日期並合併跨列備註<br>• <b>原始報表 (.rpt)</b>：預設全部不勾選，方便您依病歷號快速勾選催帳後仍未來繳費的少數幾筆';
+        fileBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer shrink-0 transition';
+        footerHint.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-orange-600 mr-1"></i>原始檔案將自動備份至雲端硬碟「批價課交班_看診未批每日報表」';
+        submitBtn.className = 'px-5 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 text-white rounded-xl text-sm font-bold shadow-sm transition flex items-center gap-2 cursor-pointer';
+        if (pasteDetails) pasteDetails.classList.remove('hidden');
+      }
+
+      if (currentExcelWorkbook) {
+        const sheetName = document.getElementById('excelSheetSelect').value || currentExcelWorkbook.SheetNames[0];
+        parseSelectedExcelSheet(sheetName);
+      }
+    }
+
+    function normalizeRocOrAdImportDate(rawVal) {
+      if (rawVal === null || rawVal === undefined || rawVal === '') return '';
+      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        return `${rawVal.getFullYear()}-${String(rawVal.getMonth() + 1).padStart(2, '0')}-${String(rawVal.getDate()).padStart(2, '0')}`;
+      }
+      if (typeof rawVal === 'number' && rawVal > 20000 && rawVal < 80000) {
+        const utcDays = Math.floor(rawVal - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) {
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
+      }
+      const str = String(rawVal).trim();
+      const zhRoc = str.match(/(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/);
+      if (zhRoc) {
+        const adY = Number(zhRoc[1]) + 1911;
+        return `${adY}-${zhRoc[2].padStart(2, '0')}-${zhRoc[3].padStart(2, '0')}`;
+      }
+      const sepMatch = str.match(/(\d{2,4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+      if (sepMatch) {
+        let y = Number(sepMatch[1]);
+        if (y < 1911) y += 1911;
+        return `${y}-${sepMatch[2].padStart(2, '0')}-${sepMatch[3].padStart(2, '0')}`;
+      }
+      return '';
     }
 
     async function handleUnbilledFileSelect(event) {
@@ -4076,62 +4181,142 @@
       if (!ws) return;
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
       const struckRowsSet = currentExcelStrikeMap[sheetName] || new Set();
+      const merges = ws['!merges'] || [];
       const results = [];
-      let lastDate = getTodayISO();
+      let lastDate = currentImportModalMode === 'arrears' ? '2025-01-01' : getTodayISO();
+      let lastMergedPid = '';
+      let lastMergedName = '';
 
-      rows.forEach((r, idx) => {
-        const cleanCells = r.map(c => {
-          if (c instanceof Date && !isNaN(c.getTime())) {
-            return `${c.getFullYear()}/${c.getMonth() + 1}/${c.getDate()}`;
+      const isVerticalMergedCell = (rIdx, cIdx) => {
+        return merges.some(m => cIdx >= m.s.c && cIdx <= m.e.c && rIdx > m.s.r && rIdx <= m.e.r);
+      };
+
+      if (currentImportModalMode === 'arrears') {
+        let headerRowIdx = 0;
+        let colMap = { date: 0, pid: 1, name: 2, origAmt: 3, paidAmt: 4, remainAmt: 5, reason: 6, tracking: 7 };
+        for (let r = 0; r <= Math.min(rows.length - 1, 5); r++) {
+          const rowArr = rows[r] || [];
+          const joined = rowArr.map(c => String(c ?? '').trim()).join(' ');
+          if (joined.includes('病歷號')) {
+            headerRowIdx = r;
+            rowArr.forEach((cellVal, cIdx) => {
+              const hv = String(cellVal ?? '').trim();
+              if (hv.includes('日期')) colMap.date = cIdx;
+              else if (hv.includes('病歷號')) colMap.pid = cIdx;
+              else if (hv.includes('姓名')) colMap.name = cIdx;
+              else if (hv.includes('尚欠') || hv.includes('應收')) colMap.remainAmt = cIdx;
+              else if (hv.includes('欠款金額') || hv.includes('金額')) colMap.origAmt = cIdx;
+              else if (hv.includes('已繳')) colMap.paidAmt = cIdx;
+              else if (hv.includes('原因') || hv.includes('說明')) colMap.reason = cIdx;
+              else if (hv.includes('追蹤') || hv.includes('狀況')) colMap.tracking = cIdx;
+            });
+            break;
           }
-          return String(c ?? '').trim();
-        });
-
-        const dateCell = toInputDate(cleanCells[0]);
-        if (dateCell) lastDate = dateCell;
-
-        const pidCell = cleanCells[1] || '';
-        const pidMatch = pidCell.match(/\b(\d{5,8})\b/) || cleanCells.slice(1, 3).join(' ').match(/\b(\d{5,8})\b/);
-        if (!pidMatch) {
-          if (results.length > 0 && cleanCells.slice(2).some(Boolean)) {
-            const extraNote = cleanCells.slice(2).filter(Boolean).join(' ');
-            results[results.length - 1].content += ' ｜ ' + extraNote;
-          }
-          return;
         }
 
-        const rowStr = cleanCells.join(' ');
-        const isStruck = struckRowsSet.has(idx) || /已繳|作廢|刪除/.test(rowStr);
-        const statusCell = cleanCells[4] || '';
-        let amount = 0;
-        const oweMatch = statusCell.match(/欠\s*(\d+)/) || rowStr.match(/欠\s*(\d+)/);
-        if (oweMatch) {
-          amount = Number(oweMatch[1]) || 0;
-        } else {
-          const amtCandidates = cleanCells.slice(3).map(c => Number(c.replace(/[,$]/g, ''))).filter(n => !isNaN(n) && n > 0 && n < 500000);
-          if (amtCandidates.length > 0) amount = amtCandidates[0];
+        const extractAmt = (val) => {
+          if (typeof val === 'number') return Math.round(val);
+          const s = String(val ?? '').replace(/,/g, '');
+          const m = s.match(/(\d+(\.\d+)?)/);
+          return m ? Math.round(Number(m[1])) : 0;
+        };
+
+        for (let idx = headerRowIdx + 1; idx < rows.length; idx++) {
+          const r = rows[idx] || [];
+          const parsedDate = normalizeRocOrAdImportDate(r[colMap.date]);
+          if (parsedDate) lastDate = parsedDate;
+
+          let pid = String(r[colMap.pid] ?? '').trim();
+          let name = String(r[colMap.name] ?? '').trim();
+          const remainAmt = extractAmt(r[colMap.remainAmt]);
+          const origAmt = extractAmt(r[colMap.origAmt]);
+          const amount = remainAmt > 0 ? remainAmt : origAmt;
+          const reasonStr = String(r[colMap.reason] ?? '').trim();
+          const trackingStr = String(r[colMap.tracking] ?? '').trim();
+
+          if (pid) lastMergedPid = pid;
+          if (name) lastMergedName = name;
+
+          if (!pid && !name) {
+            const hasRowData = Boolean(parsedDate || amount > 0 || reasonStr || trackingStr);
+            if (hasRowData && (lastMergedPid || lastMergedName)) {
+              pid = lastMergedPid;
+              name = lastMergedName;
+            } else {
+              continue;
+            }
+          }
+
+          const isStruck = struckRowsSet.has(idx) || /已繳費完成|已結清|已結案/.test(trackingStr);
+          results.push({
+            selected: !isStruck,
+            isStrikethrough: isStruck,
+            handoverDate: lastDate,
+            patientId: pid,
+            patientName: name || '未具名',
+            dept: '',
+            category: '欠費',
+            amount,
+            content: reasonStr,
+            progressNote: trackingStr
+          });
         }
+      } else {
+        rows.forEach((r, idx) => {
+          const cleanCells = r.map(c => {
+            if (c instanceof Date && !isNaN(c.getTime())) {
+              return `${c.getFullYear()}/${c.getMonth() + 1}/${c.getDate()}`;
+            }
+            return String(c ?? '').trim();
+          });
 
-        let subCat = '看診未批 - 門診看診未批';
-        if (statusCell.includes('欠卡')) subCat = '看診未批 - 欠卡未批價';
-        else if (statusCell.includes('被退')) subCat = '看診未批 - 被退未批';
+          const dateCell = toInputDate(cleanCells[0]);
+          if (dateCell) lastDate = dateCell;
 
-        const nameCandidate = cleanCells[2] || cleanCells.find(s => /^[\u4e00-\u9fa5]{2,5}$/.test(s)) || '未具名';
-        const deptCandidate = cleanCells[3] || '';
-        const noteParts = [statusCell, ...cleanCells.slice(5)].filter(Boolean);
+          const pidCell = cleanCells[1] || '';
+          const pidMatch = pidCell.match(/\b(\d{5,8})\b/) || cleanCells.slice(1, 3).join(' ').match(/\b(\d{5,8})\b/);
+          if (!pidMatch) {
+            if (results.length > 0 && cleanCells.slice(2).some(Boolean)) {
+              const extraNote = cleanCells.slice(2).filter(Boolean).join(' ');
+              results[results.length - 1].content += ' ｜ ' + extraNote;
+            }
+            return;
+          }
 
-        results.push({
-          selected: !isStruck,
-          isStrikethrough: isStruck,
-          handoverDate: lastDate,
-          patientId: pidMatch[1],
-          patientName: nameCandidate,
-          dept: deptCandidate,
-          category: subCat,
-          amount,
-          content: noteParts.join(' ｜ ') || rowStr.slice(0, 120)
+          const rowStr = cleanCells.join(' ');
+          const isStruck = struckRowsSet.has(idx) || /已繳|作廢|刪除/.test(rowStr);
+          const statusCell = cleanCells[4] || '';
+          let amount = 0;
+          const oweMatch = statusCell.match(/欠\s*(\d+)/) || rowStr.match(/欠\s*(\d+)/);
+          if (oweMatch) {
+            amount = Number(oweMatch[1]) || 0;
+          } else {
+            const amtCandidates = cleanCells.slice(3).map(c => Number(c.replace(/[,$]/g, ''))).filter(n => !isNaN(n) && n > 0 && n < 500000);
+            if (amtCandidates.length > 0) amount = amtCandidates[0];
+          }
+
+          let subCat = '看診未批 - 門診看診未批';
+          if (statusCell.includes('欠卡')) subCat = '看診未批 - 欠卡未批價';
+          else if (statusCell.includes('被退')) subCat = '看診未批 - 被退未批';
+
+          const nameCandidate = cleanCells[2] || cleanCells.find(s => /^[\u4e00-\u9fa5]{2,5}$/.test(s)) || '未具名';
+          const deptCandidate = cleanCells[3] || '';
+          const noteParts = [statusCell, ...cleanCells.slice(5)].filter(Boolean);
+
+          results.push({
+            selected: !isStruck,
+            isStrikethrough: isStruck,
+            handoverDate: lastDate,
+            patientId: pidMatch[1],
+            patientName: nameCandidate,
+            dept: deptCandidate,
+            category: subCat,
+            amount,
+            content: noteParts.join(' ｜ ') || rowStr.slice(0, 120),
+            progressNote: ''
+          });
         });
-      });
+      }
 
       parsedUnbilledRecords = results;
       renderUnbilledPreviewTable();
@@ -4162,7 +4347,8 @@
           dept: '',
           category: '看診未批 - 門診看診未批',
           amount,
-          content: line.trim().slice(0, 120)
+          content: line.trim().slice(0, 120),
+          progressNote: ''
         });
       });
       parsedUnbilledRecords = results;
@@ -4185,7 +4371,7 @@
       section.classList.remove('hidden');
       const visible = parsedUnbilledRecords.map((rec, idx) => ({ ...rec, _idx: idx })).filter(r => {
         if (hideStrike && r.isStrikethrough) return false;
-        if (kw && !`${r.patientId} ${r.patientName} ${r.content}`.toLowerCase().includes(kw)) return false;
+        if (kw && !`${r.patientId} ${r.patientName} ${r.content} ${r.progressNote || ''}`.toLowerCase().includes(kw)) return false;
         return true;
       });
 
@@ -4193,21 +4379,26 @@
       document.getElementById('unbilledSummaryBadge').textContent = `共解析 ${parsedUnbilledRecords.length} 筆｜已勾選 ${selectedCount} 筆`;
       document.getElementById('unbilledSubmitBtn').disabled = selectedCount === 0 && !uploadedReportFilePayload;
 
-      tbody.innerHTML = visible.map(r => `
-        <tr class="${r.isStrikethrough ? 'bg-slate-100 text-slate-400 line-through' : 'hover:bg-orange-50/40'}">
-          <td class="py-2 px-3">
-            <input type="checkbox" ${r.selected ? 'checked' : ''} onchange="parsedUnbilledRecords[${r._idx}].selected=this.checked;renderUnbilledPreviewTable();" class="rounded text-orange-600 cursor-pointer">
-          </td>
-          <td class="py-2 px-3 font-mono">${escapeHtml(r.handoverDate)}</td>
-          <td class="py-2 px-3 font-mono font-bold">${escapeHtml(r.patientId)}</td>
-          <td class="py-2 px-3 font-bold">${escapeHtml(r.patientName)}</td>
-          <td class="py-2 px-3">${escapeHtml(r.dept)}</td>
-          <td class="py-2 px-3">${escapeHtml(r.category)}</td>
-          <td class="py-2 px-3 text-right font-mono font-bold">$${Number(r.amount || 0).toLocaleString()}</td>
-          <td class="py-2 px-3 max-w-xs truncate">${escapeHtml(r.content)}</td>
-          <td class="py-2 px-3">${r.isStrikethrough ? '已繳/排除' : '待匯入'}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = visible.map(r => {
+        const catBadge = r.category === '欠費'
+          ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold">欠費</span>'
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 text-[11px] font-bold">${escapeHtml(r.category)}</span>`;
+        return `
+          <tr class="${r.isStrikethrough ? 'bg-slate-100 text-slate-400 line-through' : 'hover:bg-slate-50'} align-top">
+            <td class="py-2.5 px-2.5">
+              <input type="checkbox" ${r.selected ? 'checked' : ''} onchange="parsedUnbilledRecords[${r._idx}].selected=this.checked;renderUnbilledPreviewTable();" class="rounded text-orange-600 cursor-pointer">
+            </td>
+            <td class="py-2.5 px-2.5 font-mono font-bold whitespace-nowrap">${escapeHtml(r.handoverDate)}</td>
+            <td class="py-2.5 px-2.5 font-mono font-extrabold whitespace-nowrap">${escapeHtml(r.patientId)}</td>
+            <td class="py-2.5 px-2.5 font-bold whitespace-nowrap">${escapeHtml(r.patientName)}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${catBadge}</td>
+            <td class="py-2.5 px-2.5 text-right font-mono font-extrabold whitespace-nowrap">$${Number(r.amount || 0).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-slate-700 leading-relaxed break-words max-w-[280px]">${escapeHtml(r.content || '—')}</td>
+            <td class="py-2.5 px-3 text-teal-800 font-medium leading-relaxed break-words max-w-[280px]">${escapeHtml(r.progressNote || '—')}</td>
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${r.isStrikethrough ? '已繳/排除' : '待匯入'}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function submitUnbilledBatch() {
@@ -4216,12 +4407,31 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>批次歸檔匯入中...</span>';
       try {
-        const json = await postToGas({
-          sessionToken: currentSessionToken,
-          action: 'batchImportUnbilled',
-          reportFile: uploadedReportFilePayload,
-          records: selectedRecords
-        });
+        const payload = (currentImportModalMode === 'arrears')
+          ? {
+              sessionToken: currentSessionToken,
+              action: 'batchImportLegacyRecords',
+              targetKind: 'arrears',
+              records: selectedRecords.map(r => ({
+                handoverDate: r.handoverDate,
+                patientId: r.patientId,
+                patientName: r.patientName,
+                amount: r.amount,
+                content: r.content,
+                category: '欠費',
+                progressNote: r.progressNote || '',
+                status: r.isStrikethrough ? '已結清' : '未結案',
+                resolveNote: r.isStrikethrough ? (r.progressNote || '舊檔已結清') : ''
+              }))
+            }
+          : {
+              sessionToken: currentSessionToken,
+              action: 'batchImportUnbilled',
+              reportFile: uploadedReportFilePayload,
+              records: selectedRecords
+            };
+
+        const json = await postToGas(payload);
         if (json.status === 'success') {
           closeModals();
           showToast(json.message || '匯入完成', 'success');
